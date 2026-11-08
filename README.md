@@ -1,20 +1,42 @@
+<div align="center">
+
 # Escape Plan
 
-**Map your home once. Know every way out.**
+### Map your home once. Know every way out.
 
-Escape Plan is an iOS app that helps a family build, check and practise a home escape plan before an emergency
-happens. It turns your real home into a 3D model, finds a main and, where one exists, a backup fire escape route out of every
-room for each person who lives there, and turns what it finds into a readiness score and a checklist for **fire, earthquake and severe weather
-(tornado)**.
+An iOS app that turns your real home into a 3D model, finds a fire escape route out of every room for every person
+who lives there, and scores how ready you are for **fire, earthquake and severe weather**.
 
-Built for the 2026 Congressional App Challenge.
+![iOS 17+](https://img.shields.io/badge/iOS-17%2B-0A84FF?style=for-the-badge&logo=apple&logoColor=white)
+![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20SceneKit-F05138?style=for-the-badge&logo=swift&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-engine-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Congressional App Challenge](https://img.shields.io/badge/Congressional%20App%20Challenge-2026-B31942?style=for-the-badge)
 
-<p align="center">
-  <img src="docs/images/house-escape-routes.jpg" width="200" alt="The 3D House view of a two-story home, with blue escape routes drawn from every room to the exits">
-  <img src="docs/images/fire-simulation.jpg" width="200" alt="The fire simulation playing, with an escape route animated through a hallway after a fire is started in the living room">
-  <img src="docs/images/readiness-score.jpg" width="200" alt="The readiness score screen: 66 out of 100, with sub-scores for fire, earthquake and severe weather and the largest deduction explained">
-  <img src="docs/images/tasks-checklist.jpg" width="200" alt="The Tasks checklist, grouped and filterable by fire, earthquake and severe weather">
-</p>
+**[Watch the demo](https://www.youtube.com/watch?v=4ZxTgaFwqpc)** &nbsp;|&nbsp; [Features](#features) &nbsp;|&nbsp; [How it works](#how-it-works) &nbsp;|&nbsp; [Get started](#get-started) &nbsp;|&nbsp; [For judges](#for-judges)
+
+<br>
+
+<a href="https://www.youtube.com/watch?v=4ZxTgaFwqpc">
+  <img src="https://img.youtube.com/vi/4ZxTgaFwqpc/maxresdefault.jpg" alt="Escape Plan demo video: click to watch on YouTube" width="760">
+</a>
+
+<sub>Click to watch the demo on YouTube.</sub>
+
+<br><br>
+
+<img src="docs/images/house-escape-routes.jpg" width="190" alt="The 3D House view of a two-story home, with blue escape routes drawn from every room to the exits">
+<img src="docs/images/fire-simulation.jpg" width="190" alt="The fire simulation playing, with an escape route animated through a hallway after a fire is started in the living room">
+<img src="docs/images/readiness-score.jpg" width="190" alt="The readiness score screen: 66 out of 100, with sub-scores for fire, earthquake and severe weather and the largest deduction explained">
+<img src="docs/images/tasks-checklist.jpg" width="190" alt="The Tasks checklist, grouped and filterable by fire, earthquake and severe weather">
+
+</div>
+
+---
+
+> **The AI never computes a route and never invents safety guidance.** Routes, scores and findings come from a
+> deterministic, tested engine. Safety guidance comes from a cited FEMA, NFPA, Red Cross and USFA corpus. The AI only
+> explains. That separation is why Escape Plan is not an AI wrapper.
 
 ## Why it matters
 
@@ -28,29 +50,19 @@ changes.
 
 ## Features
 
-- **Capture your home in 3D.** Scan it room by room with Apple RoomPlan on a LiDAR iPhone, or build it by hand. Four
-  sample homes are ready to explore on first launch.
-- **A full 3D editor.** Add and edit rooms, doors, windows, stairs, floors and objects, with undo and redo. Doors and
-  windows are attached to their walls, so moving a wall moves them too and the routes update.
-- **Escape routes for every person.** A deterministic routing engine finds a main and, where one exists, a backup
-  route out of every room. Household profiles for a child, an older relative or someone who cannot use stairs each get
-  a route that fits them, and pets join the household too. A room with no way out is flagged.
-- **Fire simulation.** Start a fire in any room and watch everyone's route change around it, in an illustrative
-  animation on a 3D dollhouse of your home with play, pause, replay and speed controls.
-- **A readiness score you can read.** One score out of 100, with a sub-score for each hazard and the largest
-  deduction explained. Fire is measured against code thresholds such as egress window size; earthquake and severe
-  weather are labelled as guidance-based and built from FEMA, NOAA and USGS guidance.
-- **A Tasks checklist.** Concrete steps, from smoke alarms to a tornado safe room, each showing its source where it
-  has one. Filter by fire, earthquake or severe weather and tick items off as you go.
-- **A grounded assistant.** Built to answer questions about your own home using only a curated library of 36 sources
-  from FEMA, NFPA, the American Red Cross, USFA, NOAA, USGS and others.
-- **A printable plan.** Export a PDF escape plan for the fridge door, designed to stay readable in greyscale.
-- **Share with your fire department.** An opt-in snapshot of your floor plan, exits, utility shutoffs and who may need
-  help. Occupant names stay out unless you turn them on, and nothing is sent without your say-so, every time.
-- **Works offline where it counts.** The last routes the app received for a home stay on screen without a
-  connection.
-- **Accessible.** Dynamic Type, VoiceOver labels, 44-point touch targets, and safety colours chosen to stay distinct
-  for colour-blind users.
+| | |
+|---|---|
+| **Capture your home in 3D** | Scan it room by room with Apple RoomPlan on a LiDAR iPhone, or build it by hand. Four sample homes are ready on first launch. |
+| **A full 3D editor** | Add and edit rooms, doors, windows, stairs, floors and objects, with undo and redo. Openings attach to their walls, so moving a wall moves them and the routes update. |
+| **Routes for every person** | A deterministic engine finds a main and, where one exists, a backup route out of every room. A child, an older relative, someone who cannot use stairs, even pets each get a route that fits. A room with no way out is flagged. |
+| **Fire simulation** | Start a fire in any room and watch everyone's route change around it, animated on a 3D dollhouse with play, pause, replay and speed controls. |
+| **A readiness score you can read** | One score out of 100 with a sub-score per hazard and the largest deduction explained. Fire is measured against code thresholds such as egress window size; earthquake and severe weather are labelled as guidance-based (FEMA, NOAA, USGS). |
+| **A Tasks checklist** | Concrete steps, from smoke alarms to a tornado safe room, each showing its source. Filter by hazard and tick items off. |
+| **A grounded assistant** | Answers questions about your own home using only a curated library of 36 sources. The server rejects safety advice that has no citation. |
+| **A printable plan** | Export a PDF escape plan for the fridge door, readable in greyscale. |
+| **Share with your fire department** | An opt-in snapshot of your floor plan, exits, utility shutoffs and who may need help. Names stay out unless you turn them on, and nothing is sent without your say-so, every time. |
+| **Offline where it counts** | The last routes the app received for a home stay on screen without a connection. |
+| **Accessible** | Dynamic Type, VoiceOver labels, 44-point touch targets, and safety colours chosen to stay distinct for colour-blind users. |
 
 ## How it works
 
