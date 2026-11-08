@@ -64,6 +64,34 @@ backend — still red, see §3._
 
 ---
 
+### Pre-submission fixes (2026-10-23, branch `presubmit-fixes`)
+
+Gate measured 2026-10-23 on this branch: backend **1293 passed, 1 skipped, 31 deselected**; EditorCore **660 passed,
+0 failed** (XCTest count); `scripts/typecheck-ios.sh` ok on all four targets; corpus valid (35 sources, 13 files, 2
+threshold files, 44 tips). **The iOS app suite (`xcodebuild test`) was not run** (no simulator runs on this Mac).
+
+- **Verified live on Render 2026-10-24** (after the owner fixed this Mac's token, added `ANTHROPIC_API_KEY` on Render
+  and redeployed): preflight ready; `/routes` 4/4; Two-Story `/score` 40 with the water-heater and sofa hazard items;
+  `/explain` 200; `/chat` answered with citations. On this Mac the preflight needs
+  `SSL_CERT_FILE=$(backend/.venv/bin/python -c "import certifi;print(certifi.where())")` first.
+- **Demo scores changed with that deploy:** Two-Story 66 → 40, Anish's House 64 → 40 (Bungalow 73, Apartment 70
+  unchanged) · team · a video that shows 66 or 64 no longer matches the app; re-film that shot or say so.
+- **README screenshots predate the `/score` hazard fix** (checked 2026-10-25): `docs/images/readiness-score.jpg` shows
+  Two-Story at 66 with a smoke-alarm largest deduction (the app now shows 40), and `tasks-checklist.jpg` shows "1 of 40
+  done" (two hazard tasks were added) · team · retake both on a simulator or the phone.
+- **Chat defers some broad questions.** "What is the biggest fire risk in my home?" got the honest "no sourced answer"
+  deferral (2026-10-24); "How often should I test my smoke alarms?" and "Which rooms have only one way out?" got cited
+  answers in 8–9 s. `/explain` took 23 s · team · rehearse the exact questions you will ask on camera.
+- **The sample conversation's facts were only partly checked against the engine.** The Bedroom 2 wardrobe and the
+  water heater are real high findings, A* is real (`pathfind.py`), and the route lengths for Bedroom 2 (13.4 m) and
+  Living Room (10.8 m) match. The turn-2 "optimal placement" coordinates are not engine output · team · reword or
+  cut them before showing turn 2 on camera.
+- **"Build it myself" navigation fix (A02-01/02) is type-checked only** · owner · on a simulator or the phone: Home →
+  add → Build it myself → confirm a back button appears and returns to Home.
+- **Possible undisclosed AI tool:** `.github/hooks/superset-notify.json` (2026-10-18) calls a Superset
+  `copilot-hook.sh`. `docs/tools-used.md` lists neither Superset nor GitHub Copilot · Anish · if Copilot or another
+  agent wrote code through Superset, add it to `tools-used.md` before submitting (CAC rules require full AI disclosure).
+
 ### Scan quality fixes (2026-10-11, branch `scan-quality-fixes`)
 
 - **Converter and obstruction changes are not live until Render is redeployed** · owner · redeploy, then rescan (an existing scanned home keeps its old geometry; findings recompute on the next /routes).
@@ -3437,7 +3465,8 @@ question stays in the history, so resending shows it twice.
 - **Doc drift outside S11.56's owned files** (doc-auditor): `backend/README.md:13` says `ANTHROPIC_API_KEY` is "only
   needed for /explain" (also /chat, /analyze, /build); `backend/CLAUDE.md:4-5` creates the venv from
   `requirements.txt` only, but pytest is in `requirements-dev.txt`.
-- **Demo video link:** add to README "For judges" once the video is uploaded (no link exists in the repo yet).
+- **Demo video link:** add to the README once the video is uploaded (no link exists in the repo yet). The README's "For
+  judges" section was removed 2026-10-25 at the owner's request.
 
 ### S11.58 findings (2026-10-05, branch `s11-58-readme-verify`) · a stranger follows the README
 

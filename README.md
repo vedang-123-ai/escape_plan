@@ -52,15 +52,14 @@ changes.
 
 | | |
 |---|---|
-| **Capture your home in 3D** | Scan it room by room with Apple RoomPlan on a LiDAR iPhone, or build it by hand. Four sample homes are ready on first launch. |
+| **Capture your home in 3D** | Scan it room by room with Apple RoomPlan on a LiDAR iPhone, or build it by hand. Four ready-made homes are there to explore on first launch: three sample homes and Anish's House. |
 | **A full 3D editor** | Add and edit rooms, doors, windows, stairs, floors and objects, with undo and redo. Openings attach to their walls, so moving a wall moves them and the routes update. |
 | **Routes for every person** | A deterministic engine finds a main and, where one exists, a backup route out of every room. A child, an older relative, someone who cannot use stairs, even pets each get a route that fits. A room with no way out is flagged. |
 | **Fire simulation** | Start a fire in any room and watch everyone's route change around it, animated on a 3D dollhouse with play, pause, replay and speed controls. |
 | **A readiness score you can read** | One score out of 100 with a sub-score per hazard and the largest deduction explained. Fire is measured against code thresholds such as egress window size; earthquake and severe weather are labelled as guidance-based (FEMA, NOAA, USGS). |
 | **A Tasks checklist** | Concrete steps, from smoke alarms to a tornado safe room, each showing its source. Filter by hazard and tick items off. |
-| **A grounded assistant** | Answers questions about your own home using only a curated library of 36 sources. The server rejects safety advice that has no citation. |
+| **A grounded assistant** | Answers questions about your own home using only a curated library of 35 sources. The server rejects safety advice that has no citation. |
 | **A printable plan** | Export a PDF escape plan for the fridge door, readable in greyscale. |
-| **Share with your fire department** | An opt-in snapshot of your floor plan, exits, utility shutoffs and who may need help. Names stay out unless you turn them on, and nothing is sent without your say-so, every time. |
 | **Offline where it counts** | The last routes the app received for a home stay on screen without a connection. |
 | **Accessible** | Dynamic Type, VoiceOver labels, 44-point touch targets, and safety colours chosen to stay distinct for colour-blind users. |
 
@@ -205,14 +204,6 @@ in [`docs/tools-used.md`](docs/tools-used.md).
 | `schema/` | The home model JSON Schema and sample homes |
 | `tools/editorcore/` | A Swift package that tests the app's pure logic on macOS in seconds |
 | `docs/` | Product spec, design notes, decisions log and submission materials |
-
-## For judges
-
-- **Submission materials:** [`docs/submission/`](docs/submission/), including the app description and how to see
-  the app working ([`judge-access.md`](docs/submission/judge-access.md)).
-- **Libraries, services and AI tools used:** [`docs/tools-used.md`](docs/tools-used.md).
-- **Licence and reuse:** [`LICENSE`](LICENSE).
-- **Design decisions, with reasons:** [`docs/decisions.md`](docs/decisions.md).
 
 ## Credits
 
