@@ -3765,3 +3765,25 @@ Open work lives in `TODO.md`. This file is the record of what actually happened.
 **Uncommitted working-tree changes (1)**
   - M docs/tracker/activity-log.md
 
+## 2027-01-01T09:42:51Z · vedang-123-ai · `appstore-ready` @ `dcc9218`
+
+**Commits this session**
+  - dcc9218 notes: appstore-ready session note
+  - 6ce844c BLOCKERS: App Store readiness section
+  - d267984 decisions: public-mode backend, iPhone-only, privacy manifest
+  - b79d64d docs: App Store release steps for the owner
+  - 972fc39 backend docs: describe REQUIRE_BEARER_TOKEN and public mode
+  - d09de39 render: REQUIRE_BEARER_TOKEN=false for the App Store build
+  - c5c2d8c scripts: archive and upload a Release build; refuse a bundled token
+  - c3f8c86 scripts: App Store Connect export options
+  - 5d48f27 docs: App Store listing, privacy label, age rating and review notes
+  - 9b0fec9 scripts: check App Store listing fields against Apple's limits
+  - 509d278 iOS: declare Import Plan photos in the privacy manifest
+  - 5a8b271 docs: App Store privacy policy, matching the in-app disclosure
+  - fd3adde iOS: ship iPhone-only (TARGETED_DEVICE_FAMILY = 1)
+  - 8386aac iOS tests: Authorization header present only with a token
+  - a29f0f6 iOS: send no Authorization header when the build has no token
+  - 555c02a backend: tests for public mode; no route open and unlimited
+  - 87e4905 backend: REQUIRE_BEARER_TOKEN setting, default true, for the App Store build
+  - 4713a64 backend: rate-limit /convert and /diff_obstructions with COMPUTE_GUARDS
+

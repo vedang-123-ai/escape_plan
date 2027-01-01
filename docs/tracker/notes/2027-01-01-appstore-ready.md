@@ -23,7 +23,7 @@
 - The bearer token was printed in this session while reading config; BLOCKERS asks for a rotation.
 
 ## Questions for teammates
-- Anish: OK to ship "Anish's House" publicly, or rename it?
+- None. (The Anish's House question was settled by renaming it to Starter House.)
 
 ## Next steps
 - Owner: `docs/appstore/RELEASE.md` top to bottom. First real-device run will be the TestFlight build.
