@@ -90,13 +90,16 @@ enum AccountPrivacy {
 
     /// What our server passes on to Anthropic. Nothing here is keyed: the server builds these
     /// from the request rather than forwarding it. `/chat` sends `summarize_home` (home, floor
-    /// and room names, exits, stairs) and the message history; the app sends no `profiles`.
+    /// and room names, exits, stairs), the fire plan it computes from that home
+    /// (`summarize_route_plan`, since 2027-01-01) and the message history; the app sends no
+    /// `profiles`.
     /// `/build` sends the image and the description. A photo is re-encoded to JPEG with no
     /// metadata copied (`ImagePreparation.photo`, S11.33; `testLocationMetadataIsNotSent` checks
     /// GPS and the capture date are gone). Only the first page of a PDF is rendered and sent.
     static let sentToAnthropic: [String] = [
-        "The assistant: your messages, its earlier replies, and a summary of the floor plan — "
-            + "the home's name, its floor and room names and types, its exits and its stairs. "
+        "The assistant: your messages, its earlier replies, a summary of the floor plan — "
+            + "the home's name, its floor and room names and types, its exits and its stairs — "
+            + "and the escape routes our server works out from it. "
             + "Not the household members you added.",
         "Import Plan: the photo, or the first page of the PDF, that you pick, and any "
             + "description you type. A photo is first re-saved as a smaller JPEG, without the "
