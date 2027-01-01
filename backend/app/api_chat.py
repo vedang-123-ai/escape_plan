@@ -18,7 +18,9 @@ from app.ai.chat.service import ChatGroundingError, ChatMessage, ChatResponse, c
 from app.ai.grounded import GroundingError
 from app.deps import AI_GUARDS
 from app.limits import MAX_CHAT_MESSAGES, MAX_CHAT_TOTAL_CHARS
+from app.config import get_thresholds
 from app.models import HomeModel, Profile
+from app.routing.engine import compute_route_plan
 from app.routing.plan import RoutePlan
 
 router = APIRouter()
@@ -61,11 +63,18 @@ class ChatRequest(BaseModel):
 )
 def post_chat(request: ChatRequest) -> ChatResponse:
     """Grounded, house-aware, multi-turn chat (S3.1's corpus + citation rules)."""
+    # The app sends no route plan (only the home), so the assistant answered exit
+    # questions without the engine's routes and contradicted them (App Store audit,
+    # 2027-01-01). Compute the fire plan here: same engine, deterministic, nothing new
+    # leaves the phone.
+    route_plan = request.route_plan or compute_route_plan(
+        request.home, get_thresholds(), peril="fire"
+    )
     try:
         return chat(
             request.messages,
             request.home,
-            request.route_plan,
+            route_plan,
             request.profiles,
             deadline=Deadline(CHAT_DEADLINE_S),
         )
