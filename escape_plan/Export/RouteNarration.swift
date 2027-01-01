@@ -390,18 +390,18 @@ enum RouteNarration {
         let blamed = finding.object_ids
             .compactMap { index.objectName($0) }
             .joined(separator: ", ")
+        // The engine's detail is a whole sentence that names the room (App Store audit,
+        // 2027-01-01), so it is used as is. Prefixing our own sentence printed the plan as
+        // "The Bedroom 1 has no second way out. 'Bedroom 1' has no second way out: …".
         switch finding.kind {
-        case .no_viable_route:
-            return "No escape route could be computed from the \(room). \(finding.detail)"
-        case .no_secondary_egress:
-            return "The \(room) has no second way out. \(finding.detail)"
+        case .no_viable_route, .no_secondary_egress:
+            return finding.detail
         case .blocked_opening:
             let suffix = blamed.isEmpty ? "" : " Blocked by: \(blamed)."
-            return "A way out of the \(room) is blocked. \(finding.detail)\(suffix)"
+            return "\(finding.detail)\(suffix)"
         case .narrows_route:
             let suffix = blamed.isEmpty ? "" : " Narrowed by: \(blamed)."
-            return "The way out of the \(room) is passable but tight. "
-                + "\(finding.detail)\(suffix)"
+            return "\(finding.detail)\(suffix)"
         case .no_viable_safe_room, .no_cover_in_room:
             return "The \(room) is not adequately prepared. \(finding.detail)"
         case .unknown:
