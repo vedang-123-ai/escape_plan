@@ -465,7 +465,7 @@ struct HomeScreen: View {
                     .foregroundStyle(DS.bodyInk)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Source: \(tip.cite)")
+                Text("Source: \(SourceCatalog.bundled.label(for: tip.cite))")
                     .font(.caption2)
                     .foregroundStyle(Theme.tertiary)
             }

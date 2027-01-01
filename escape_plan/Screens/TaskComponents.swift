@@ -255,7 +255,7 @@ struct TaskDetailSheet: View {
 
                     VStack(alignment: .leading, spacing: 0) {
                         if let source = item.source_citation, !source.isEmpty {
-                            propertyRow("Source", value: source, symbol: "doc.text")
+                            propertyRow("Source", value: SourceCatalog.bundled.label(for: source), symbol: "doc.text")
                         }
                         if item.scoring {
                             if item.source_citation?.isEmpty == false { RowDivider(inset: 12) }
