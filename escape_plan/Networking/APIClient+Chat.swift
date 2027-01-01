@@ -128,10 +128,11 @@ extension APIClient {
     /// (`CHAT_DEADLINE_S` in backend/app/ai/client.py, 110 s) so the server gives up first and
     /// answers 504, rather than the phone giving up first and leaving the server working
     /// (S11.37, AUD-032). A 51 s cold start plus a real answer did not fit in the old 60 s.
-    static let chatTimeout: TimeInterval = 180
+    static let chatTimeout: TimeInterval = 120
 
     /// Sends the full conversation (ending with the user's latest message) grounded in `home`.
-    /// Generous timeout: a cold start on Render's free plan took 122.6 s (2027-01-01), plus the AI call.
+    /// Paired with the server's chat deadline (tests/test_ai_deadlines.py). A chat normally follows
+    /// the first /score, which has already woken a sleeping Render service.
     func chat(home: HomeModel, messages: [ChatMessage]) async throws -> ChatResponse {
         var request = try authenticatedRequest(path: "chat", method: "POST")
         request.timeoutInterval = Self.chatTimeout

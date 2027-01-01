@@ -51,7 +51,7 @@ extension APIClient {
             image_b64: image?.data.base64EncodedString(),
             image_media_type: image?.mediaType
         ))
-        request.timeoutInterval = 240
+        request.timeoutInterval = 180
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw APIClientError.unexpectedResponse(statusCode: -1)
