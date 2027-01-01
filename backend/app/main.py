@@ -47,7 +47,7 @@ from app.limits import (
     MAX_IMAGE_DECODED_BYTES,
     decoded_image_bytes,
 )
-from app.deps import AI_GUARDS, COMPUTE_GUARDS, ai_guards_for_optional_call, require_token
+from app.deps import AI_GUARDS, COMPUTE_GUARDS, ai_guards_for_optional_call
 from app.rate_limit import (
     BUDGET_COST_ANALYZE,
     BUDGET_COST_BUILD,
@@ -435,7 +435,7 @@ class ConvertRequest(BaseModel):
     # serialize as explicit nulls by default, which additionalProperties/nullability
     # in the JSON Schema rejects — e.g. "egress": null. Omit them instead.
     response_model_exclude_none=True,
-    dependencies=[Depends(require_token)],
+    dependencies=COMPUTE_GUARDS,
 )
 def convert(request: ConvertRequest) -> HomeModel:
     """RoomPlan export → validated HomeModel (S1.5 converter, pure)."""
@@ -712,7 +712,9 @@ def score(request: ScoreRequest, http_request: Request) -> ScoreBreakdown:
     # Was the one compute route left open (audit 2026-09-25). The iOS caller
     # already sends the token (APIClient+Convert.swift); tests/test_route_guards.py
     # now fails any future route that forgets this.
-    dependencies=[Depends(require_token)],
+    # COMPUTE_GUARDS, not the token alone, so it stays rate limited when the
+    # token is switched off for the App Store build.
+    dependencies=COMPUTE_GUARDS,
 )
 def diff_obstructions(
     req: DiffRequest,
