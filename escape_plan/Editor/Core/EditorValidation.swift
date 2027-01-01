@@ -411,9 +411,9 @@ enum EditorValidation {
     private static func validateObjectBounds(_ object: FloorObject) -> [ValidationIssue] {
         var issues: [ValidationIssue] = []
         issues += validateCoordinate(object.center.x, axis: "x", entityId: object.id,
-                                    what: "object centre")
+                                    what: "object center")
         issues += validateCoordinate(object.center.y, axis: "y", entityId: object.id,
-                                    what: "object centre")
+                                    what: "object center")
         if object.size_m.contains(where: { $0 > HomeSizeBounds.maxObjectSizeM }) {
             issues.append(.init(.sizeBounds, entityId: object.id,
                                 "object footprint exceeds the maximum of \(Int(HomeSizeBounds.maxObjectSizeM)) m on a side"))

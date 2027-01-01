@@ -121,7 +121,7 @@ struct ExportPlanSheet: View {
                 summaryRow(icon: "printer",
                            title: "Black-and-white safe",
                            detail: "Solid line is the primary route, dashed is the backup — no "
-                                 + "colour needed to tell them apart.")
+                                 + "color needed to tell them apart.")
             }
 
             Section {
