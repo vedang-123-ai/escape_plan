@@ -118,10 +118,17 @@ enum FixtureSeeder {
 
     /// Bundled homes installed as the person's own, not labelled "Demo". Each has its own
     /// defaults key, so it also arrives on a phone that already got the starter homes.
-    static let ownedFixtures: [HomeFixture] = [.anishsHouse]
+    static let ownedFixtures: [HomeFixture] = [.starterHouse]
 
     static func ownedSeedDefaultsKey(_ fixture: HomeFixture) -> String {
-        "fixtures.ownedHomeSeeded.\(fixture.rawValue).v1"
+        "fixtures.ownedHomeSeeded.\(seedKeyID(fixture)).v1"
+    }
+
+    /// Starter House was "anishs-house" until 2027-01-01. A phone that seeded it under the old
+    /// id must not seed it again: the home_id is unchanged, so a second seed would overwrite
+    /// the person's edited copy with the factory one.
+    private static func seedKeyID(_ fixture: HomeFixture) -> String {
+        fixture == .starterHouse ? "anishs-house" : fixture.rawValue
     }
 
     @discardableResult

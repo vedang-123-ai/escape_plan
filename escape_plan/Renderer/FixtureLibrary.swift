@@ -13,7 +13,7 @@ enum Fixture: String, CaseIterable, Identifiable {
     case twostory
     /// The floor-stacking acceptance model — see `HomeFixture.jagged`.
     case jagged
-    case anishsHouse = "anishs-house"
+    case starterHouse = "starter-house"
 
     var id: String { rawValue }
 
@@ -23,7 +23,7 @@ enum Fixture: String, CaseIterable, Identifiable {
         case .apartment: return "Apartment"
         case .twostory: return "Two-Story"
         case .jagged: return "Jagged Stack"
-        case .anishsHouse: return "Anish's House"
+        case .starterHouse: return "Starter House"
         }
     }
 }

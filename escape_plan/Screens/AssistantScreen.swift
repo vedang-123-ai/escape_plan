@@ -422,7 +422,7 @@ struct AssistantScreen: View {
 
     /// Calls /chat with the full history. The user's message is already in the thread and
     /// stays there on failure; the error banner offers Retry instead of dropping it. Only for
-    /// Anish's House, and only when the server cannot answer (no AI credit, a gateway error,
+    /// Starter House, and only when the server cannot answer (no AI credit, a gateway error,
     /// offline), the pre-written sample turn is shown instead, labelled as a sample.
     private func deliverPendingUserMessage() {
         guard let home else { return }
@@ -502,23 +502,23 @@ struct AssistantScreen: View {
     }
 }
 
-// MARK: - Pre-written sample conversation (Anish's House)
+// MARK: - Pre-written sample conversation (Starter House)
 
-/// Shown only when the live assistant cannot answer, only for Anish's House, and always under
+/// Shown only when the live assistant cannot answer, only for Starter House, and always under
 /// `sampleLabel`, so a pre-written turn is never passed off as a live answer.
 private enum DemoAssistantScript {
     /// The bundled fixture's fixed `home_id` (seeded verbatim by `FixtureSeeder.seedOwnedHomes`).
-    static let homeID: String? = try? FixtureLoader.load(.anishsHouse).home_id
+    static let homeID: String? = try? FixtureLoader.load(.starterHouse).home_id
 
     static func covers(homeID: String) -> Bool { homeID == self.homeID }
 
-    static let sampleLabel = "_Sample conversation: the live assistant is offline, so this is a pre-written answer for Anish's House._\n\n"
+    static let sampleLabel = "_Sample conversation: the live assistant is offline, so this is a pre-written answer for Starter House._\n\n"
 
     static let turns: [ChatResponse] = [
         // Turn 1: "What should I fix first?" — comprehensive LiDAR scan & hazard review
         ChatResponse(
             reply: """
-            Based on the 3D RoomPlan scan of **Anish's House** (14 rooms across **Ground Floor** and **Upstairs**) and our oriented-bounding-box (OBB) topple and egress analysis, here is what you should fix first, ranked by life-safety impact:
+            Based on the 3D RoomPlan scan of **Starter House** (14 rooms across **Ground Floor** and **Upstairs**) and our oriented-bounding-box (OBB) topple and egress analysis, here is what you should fix first, ranked by life-safety impact:
 
             **1. Critical Egress Pinch in Bedroom 2 (High Priority)**
             • Our spatial solver detected an unsecured **1.83 m (6 ft) tall wardrobe** (`1.00 × 0.56 m` footprint at `x=7.20, y=3.82`) standing **0.0 m** from the **Bedroom 2 → Landing** doorway (`0.81 m` clear width).
@@ -603,7 +603,7 @@ private enum DemoAssistantScript {
         // Turn 4+: Wrap-up if an additional message is sent
         ChatResponse(
             reply: """
-            Once you complete those fixes—relocating and strapping the **Bedroom 2 wardrobe**, strapping the **Laundry water heater** and both **mounted TVs**, sliding the **Living Room bookcase** clear of the side window, and checking off your **5 smoke alarm locations** on the **Tasks** tab—every high-severity topple and egress warning in **Anish's House** will be resolved [cite: shakeout-guidance, usfa-smoke-alarms].
+            Once you complete those fixes—relocating and strapping the **Bedroom 2 wardrobe**, strapping the **Laundry water heater** and both **mounted TVs**, sliding the **Living Room bookcase** clear of the side window, and checking off your **5 smoke alarm locations** on the **Tasks** tab—every high-severity topple and egress warning in **Starter House** will be resolved [cite: shakeout-guidance, usfa-smoke-alarms].
 
             You can also export your **Fire Department & Family Escape Plan PDF** from the **Home** tab once you set your outside meeting place so everyone has the floor plan, shutoff locations (`Laundry` water/electrical and `Kitchen` gas), and primary/secondary routes in one sheet [cite: nfpa-escape-planning, redcross-escape-plan].
             """,
