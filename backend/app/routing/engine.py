@@ -42,6 +42,12 @@ REUSED_OPENING_PENALTY = 25.0
 """Penalty per primary-route opening reused by the secondary (soft disjointness)."""
 
 
+def room_ref(name: str) -> str:
+    """"the Kitchen", but "Bedroom 2": a numbered name is already specific."""
+    last = name.split()[-1] if name.split() else ""
+    return name if any(ch.isdigit() for ch in last) else f"the {name}"
+
+
 def _exit_phrase(opening: Opening | None, home: HomeModel, from_room_id: str) -> str:
     """Names an opening for a person: "the window in the Kitchen", "this room's door to
     outside". Findings used to quote ids ("depends on exit 'd_entry'"), which reached the
@@ -55,7 +61,7 @@ def _exit_phrase(opening: Opening | None, home: HomeModel, from_room_id: str) ->
     if host == from_room_id:
         return f"this room's {kind}"
     names = {r.id: r.name for f in home.floors for r in f.rooms}
-    return f"the {kind} in the {names[host]}" if host in names else f"a {kind}"
+    return f"the {kind} in {room_ref(names[host])}" if host in names else f"a {kind}"
 
 
 @dataclass(frozen=True)
@@ -355,7 +361,7 @@ def compute_route_plan(
                             if blamed is not None
                             else (
                                 f"{_exit_phrase(openings.get(opening_id), home, room.id).capitalize()} "
-                                f"can't be reached from inside the {room.name}: an object "
+                                f"can't be reached from inside {room_ref(room.name)}: an object "
                                 "blocks it or narrows the way to it below the escape "
                                 "clearance."
                             )
@@ -427,7 +433,7 @@ def compute_route_plan(
                             kind="no_viable_route",
                             room_id=room.id,
                             detail=(
-                                f"No escape route could be found from the {room.name} "
+                                f"No escape route could be found from {room_ref(room.name)} "
                                 "for this person's needs."
                             ),
                         )
@@ -449,7 +455,7 @@ def compute_route_plan(
                                 kind="no_secondary_egress",
                                 room_id=room.id,
                                 detail=(
-                                    f"The {room.name} has no second way out: every route "
+                                    f"{room_ref(room.name)[0].upper()}{room_ref(room.name)[1:]} has no second way out: every route "
                                     "leaves through "
                                     f"{_exit_phrase(openings.get(primary_route.exit_id), home, room.id)}."
                                 ),
