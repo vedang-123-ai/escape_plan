@@ -21,6 +21,11 @@ services:
         value: 3.12.6
       - key: BACKEND_BEARER_TOKEN
         generateValue: true # Render generates a random token; copy it into the team password note
+      # The App Store build carries no token (a shipped app cannot keep a secret), so the
+      # token is off and the per-IP rate limits plus AI_DAILY_CALL_BUDGET are the guard
+      # (decisions.md, 2027-01-01). Set an Anthropic Console spend limit as the backstop.
+      - key: REQUIRE_BEARER_TOKEN
+        value: "false"
       - key: ANTHROPIC_API_KEY
         sync: false # set manually in the Render dashboard — never in git
       - key: ANTHROPIC_MODEL
