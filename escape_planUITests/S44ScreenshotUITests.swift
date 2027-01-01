@@ -23,6 +23,8 @@ final class S44ScreenshotUITests: XCTestCase {
         app.launchArguments = [
             "-onboarding.completed", onboarding ? "NO" : "YES",
             "-auth.gate.dismissed", "YES",
+            // Pre-grants the Anthropic permission sheet (AIConsent) so a send goes straight out.
+            "-ai.anthropicConsent.v1", "YES",
             "-APIClient.baseURL", baseURL,
             "-APIClient.bearerToken", token,
         ]
@@ -304,6 +306,8 @@ final class S44BackendDownUITests: XCTestCase {
         app.launchArguments = [
             "-onboarding.completed", "YES",
             "-auth.gate.dismissed", "YES",
+            // Pre-grants the Anthropic permission sheet (AIConsent) so a send goes straight out.
+            "-ai.anthropicConsent.v1", "YES",
             // A port nothing listens on: connection-refused, the offline-cache path.
             "-APIClient.baseURL", "http://localhost:9799",
             "-APIClient.bearerToken", "dev-local-token",
