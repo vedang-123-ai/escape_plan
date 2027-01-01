@@ -302,8 +302,9 @@ def test_r1_detail_says_window_not_doorway_for_a_window_opening(thresholds):
     """BUG-04: `best_target_name` hardcoded "the doorway" for every Opening."""
     (h,) = analyze_object_hazards(_window_room_home(), thresholds)
     assert h.rule_id == "topple"
-    assert "the window 'win1'" in h.detail
+    assert "can reach the window " in h.detail
     assert "doorway" not in h.detail
+    assert "win1" not in h.detail, "ids are not for people (App Store audit 2027-01-01)"
 
 
 def test_r1_target_is_egress_for_a_window_not_sofa(thresholds):
@@ -336,7 +337,8 @@ def test_r1_still_says_doorway_for_a_door_opening(thresholds):
         ],
     )
     (h,) = analyze_object_hazards(home, thresholds)
-    assert "the doorway 'd1'" in h.detail
+    assert "can reach the door to outside " in h.detail
+    assert "window" not in h.detail and "d1" not in h.detail
     assert h.target == "egress"
 
 
@@ -499,7 +501,7 @@ def test_jagged_narrates_its_egress_window_as_a_window(real_thresholds):
     (h,) = [
         h for h in _fixture_hazards("jagged", real_thresholds) if h.object_id == "o_u_ward"
     ]
-    assert "the window 'w_u_bed'" in h.detail
+    assert "can reach the window " in h.detail
     assert "doorway" not in h.detail
     assert h.target == "egress"
 
@@ -515,7 +517,7 @@ def test_twostory_water_heater_keeps_its_reach_after_r1_is_suppressed(real_thres
     assert h.severity == "high"
     assert h.target == "egress"
     assert h.reach_m == pytest.approx(0.69, abs=0.01)
-    assert "isn't strapped" in h.detail and "can reach the doorway 'd_back'" in h.detail
+    assert "isn't strapped" in h.detail and "can reach the door to outside " in h.detail
 
 
 def test_an_object_whose_centre_is_in_no_room_is_analysed_by_no_rule(thresholds):
