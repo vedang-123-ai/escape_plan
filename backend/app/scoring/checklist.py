@@ -691,7 +691,31 @@ def safe_room_items(
     return items
 
 
-from app.routing.object_hazards import ObjectHazardThresholds, analyze_object_hazards, ObjectHazard
+from app.routing.object_hazards import ObjectHazardThresholds, analyze_object_hazards, ObjectHazard, _point_in_poly
+
+# What a task calls an object. The object's id ('o_1_sofa_living') is never shown: it
+# reached the Score screen's largest deduction verbatim until the App Store audit
+# (2027-01-01). Category plus room is what a person can act on.
+_CATEGORY_NOUNS = {
+    "tv": "TV",
+    "storage": "storage unit",
+    "heat_source": "heater",
+    "water_heater": "water heater",
+    "other": "object",
+}
+
+
+def object_phrase(category: str, room_name: str | None) -> str:
+    """"the sofa in the Living Room", or "the sofa" when no room contains it."""
+    noun = _CATEGORY_NOUNS.get(category, category.replace("_", " "))
+    return f"the {noun} in the {room_name}" if room_name else f"the {noun}"
+
+
+def _room_name_for(floor, obj) -> str | None:
+    for room in floor.rooms:
+        if _point_in_poly(obj.center, list(room.polygon)):
+            return room.name
+    return None
 
 
 def object_hazard_items(home: HomeModel, thresholds: ObjectHazardThresholds, state: ChecklistState) -> list[ChecklistItem]:
@@ -715,15 +739,16 @@ def object_hazard_items(home: HomeModel, thresholds: ObjectHazardThresholds, sta
             if state.get(generic_id, False) is True or state.get(renter_id, False) is True:
                 done = True
 
-        title = f"Resolve hazard on {h.object_category} '{h.object_id}'"
+        thing = object_phrase(h.object_category, h.room_name)
+        title = f"Deal with the hazard at {thing}"
         if h.rule_id == "topple":
-            title = f"Secure {h.object_category} '{h.object_id}' to prevent toppling"
+            title = f"Secure {thing} so it can't topple"
         elif h.rule_id == "overhead":
-            title = f"Relocate heavy items from {h.object_category} '{h.object_id}'"
+            title = f"Move heavy items off {thing}"
         elif h.rule_id == "heat_clearance":
-            title = f"Move {h.object_category} '{h.object_id}' away from heat source"
+            title = f"Move {thing} away from the heater"
         elif h.rule_id == "water_heater_unsecured":
-            title = f"Strap water heater '{h.object_id}'"
+            title = f"Strap {thing}"
 
         items.append(ChecklistItem(
             id=item_id,
@@ -774,7 +799,7 @@ def mitigation_items(home: HomeModel, state: ChecklistState, hazards: list[Objec
                 
             if is_renter:
                 item_id = f"mitigation.secure.{obj.id}.renter"
-                title = f"Move {obj.category.value} '{obj.id}' away from beds and seating"
+                title = f"Move {object_phrase(obj.category.value, _room_name_for(floor, obj))} away from beds and seating"
                 detail = (
                     "Securing to studs needs the landlord's permission, so start with "
                     "what needs no attachment: move it away from where people sit and "
@@ -784,7 +809,7 @@ def mitigation_items(home: HomeModel, state: ChecklistState, hazards: list[Objec
                 why = "Moving it comes before fastening it, and needs no installation. [cite: shakeout-guidance]"
             else:
                 item_id = f"mitigation.secure.{obj.id}"
-                title = f"Secure {obj.category.value} '{obj.id}' to wall studs"
+                title = f"Secure {object_phrase(obj.category.value, _room_name_for(floor, obj))} to wall studs"
                 detail = (
                     "Secure tall or heavy furniture to wall studs."
                 )
