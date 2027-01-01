@@ -31,6 +31,8 @@ struct SettingsScreen: View {
     @State private var showSaved = false
     @State private var addressError: String?
     @State private var showingHowRoutes = false
+    /// Mirrors `AIConsent`; refreshed on appear because the assistant can grant it elsewhere.
+    @State private var aiAllowed = false
 
     var body: some View {
         NavigationStack {
@@ -44,6 +46,7 @@ struct SettingsScreen: View {
                         .accessibilityAddTraits(.isHeader)
 
                     privacySection
+                    aiSection
 
                     section("Server") {
                         row("Status") { healthBadge }
@@ -182,7 +185,10 @@ struct SettingsScreen: View {
             .dsPage()
             .navigationTitle("Settings")
             .toolbar(.hidden, for: .navigationBar)
-            .onAppear(perform: refreshFields)
+            .onAppear {
+                refreshFields()
+                aiAllowed = AIConsent.isGranted()
+            }
             .sheet(isPresented: $showingHowRoutes) { HowRoutesAreComputedSheet() }
         }
     }
@@ -202,6 +208,29 @@ struct SettingsScreen: View {
                 .padding(.horizontal, DS.pagePadding + 4)
         }
         .padding(.top, 26)
+    }
+
+    /// Where the permission asked by `AIConsentSheet` can be withdrawn (App Store audit,
+    /// 2027-01-01). Withdrawing sends nothing; the next question or import asks again.
+    private var aiSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            section("AI features") {
+                row("Send to Anthropic") {
+                    Text(aiAllowed ? "Allowed" : "Not allowed")
+                        .font(.subheadline)
+                        .foregroundStyle(DS.supporting)
+                }
+                if aiAllowed {
+                    divider
+                    actionRow("Withdraw permission") {
+                        AIConsent.withdraw()
+                        aiAllowed = false
+                    }
+                    .accessibilityHint("The assistant and Import Plan will ask again before sending anything.")
+                }
+            }
+            footnote("The assistant and Import Plan send your question, a summary of the floor plan or the picture you choose to Anthropic's AI service, and only after you allow it. Routes and your score never need it.")
+        }
     }
 
     // MARK: - Layout pieces
