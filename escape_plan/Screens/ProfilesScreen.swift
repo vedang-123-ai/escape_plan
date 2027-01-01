@@ -116,10 +116,10 @@ struct ProfilesScreen: View {
             } else {
                 List {
                     if let saveError {
-                        Text("Autosave failed: \(saveError)")
+                        Text(saveError)
                             .font(.caption)
                             .foregroundStyle(Theme.warning)
-                            .accessibilityLabel("Autosave failed. \(saveError)")
+                            .accessibilityLabel(saveError)
                     }
                     ForEach(store.model.profiles) { profile in
                         Button {
@@ -251,7 +251,7 @@ struct ProfilesScreen: View {
         guard store == nil, loadError == nil else { return }
         do {
             guard let documentStore, documentStore.exists(homeID: homeID) else {
-                loadError = "No saved home with id \(homeID)."
+                loadError = "This home is no longer on this iPhone."
                 return
             }
             let model = try documentStore.load(homeID: homeID, as: HomeModel.self)
@@ -262,7 +262,8 @@ struct ProfilesScreen: View {
             }
             store = newStore
         } catch {
-            loadError = "\(error)"
+            Self.log.error("Profiles load failed: \(String(describing: error))")
+            loadError = "This home's file couldn't be read, so its household can't be edited right now."
         }
     }
 
@@ -272,8 +273,9 @@ struct ProfilesScreen: View {
             saveError = nil
             changedSinceAppear = true
         } catch {
-            saveError = "\(error)"
-            AccessibilityNotification.Announcement("Autosave failed. \(error)").post()
+            Self.log.error("Profiles autosave failed: \(String(describing: error))")
+            saveError = "Your last change couldn't be saved on this iPhone. Try it again."
+            AccessibilityNotification.Announcement("Autosave failed. \(saveError ?? "")").post()
         }
         onModelChanged?()
     }
@@ -292,8 +294,8 @@ struct ProfilesScreen: View {
             readiness.replaceActiveHome(saved, api: apiClient)
         } catch {
             Self.log.error("Failed to reload home for readiness: \(error.localizedDescription)")
-            saveError = "Failed to update readiness score: \(error.localizedDescription)"
-            AccessibilityNotification.Announcement("Failed to update readiness score. \(error.localizedDescription)").post()
+            saveError = "Your household was saved, but the score couldn't be updated yet."
+            AccessibilityNotification.Announcement(saveError ?? "").post()
         }
     }
 }
