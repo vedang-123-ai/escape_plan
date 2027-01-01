@@ -73,6 +73,7 @@ from app.routing.engine import (
     _edge_cost,
     _openings_by_id,
     _route_from_search,
+    UPPER_FLOOR_WINDOW_PENALTY,
 )
 from app.routing.graph import Edge, EdgeKind, NavGraph, build_graph
 from app.routing.plan import Route, RouteFinding, RoutingConstraints
@@ -386,7 +387,12 @@ def _dijkstra_avoiding_rooms(
             neighbor = edge.other(node)
             if neighbor in banned_rooms:
                 continue
-            cost = _edge_cost(edge, node, graph, openings, constraints)
+            # Same rule as the plan's primary search: an upstairs window only when it
+            # is clearly the better way out, e.g. the fire has cut off the stairs.
+            cost = _edge_cost(
+                edge, node, graph, openings, constraints,
+                upper_window_penalty=UPPER_FLOOR_WINDOW_PENALTY,
+            )
             if cost is None:
                 continue
             nd = d + cost

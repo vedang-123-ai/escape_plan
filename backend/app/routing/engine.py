@@ -38,6 +38,14 @@ from app.routing.plan import (
 WINDOW_EXIT_PENALTY = 12.0
 """Meters-equivalent penalty for exiting through a window instead of a door."""
 
+UPPER_FLOOR_WINDOW_PENALTY = 30.0
+"""Extra meters-equivalent for a window exit above ground level, applied only when
+choosing a room's PRIMARY route. With the flat WINDOW_EXIT_PENALTY alone, an upstairs
+bedroom whose stairs route was more than ~12 m longer got a second-storey window as its
+main way out (Starter House, App Store audit 2027-01-01). Fire guidance treats such a
+window as the second way out, used with an escape ladder. Not applied to the secondary
+search, so the window stays the backup instead of a second trip down the same stairs."""
+
 REUSED_OPENING_PENALTY = 25.0
 """Penalty per primary-route opening reused by the secondary (soft disjointness)."""
 
@@ -83,6 +91,7 @@ def _edge_cost(
     constraints: RoutingConstraints,
     banned_openings: frozenset[str] = frozenset(),
     penalized_openings: frozenset[str] = frozenset(),
+    upper_window_penalty: float = 0.0,
 ) -> float | None:
     """Effective traversal cost of an edge, or None if forbidden."""
     target = edge.other(node_from)
@@ -108,6 +117,8 @@ def _edge_cost(
                 ):
                     return None
                 cost += WINDOW_EXIT_PENALTY + constraints.window_penalty_m
+                if node.floor_id in graph.upper_floor_ids:
+                    cost += upper_window_penalty
         if endpoint in penalized_openings and target == endpoint:
             cost += REUSED_OPENING_PENALTY
     return cost
@@ -120,6 +131,7 @@ def _dijkstra_to_exterior(
     constraints: RoutingConstraints,
     banned_openings: frozenset[str] = frozenset(),
     penalized_openings: frozenset[str] = frozenset(),
+    upper_window_penalty: float = 0.0,
 ) -> _SearchResult | None:
     """Shortest path source → EXTERIOR under the given constraints, or None."""
     dist: dict[str, float] = {source: 0.0}
@@ -137,7 +149,7 @@ def _dijkstra_to_exterior(
         for edge in graph.neighbors(node):
             cost = _edge_cost(
                 edge, node, graph, openings, constraints,
-                banned_openings, penalized_openings,
+                banned_openings, penalized_openings, upper_window_penalty,
             )
             if cost is None:
                 continue
@@ -425,7 +437,8 @@ def compute_route_plan(
             else:
                 # Fire and Earthquake use the same exit search.
                 primary = _dijkstra_to_exterior(
-                    graph, room.id, openings, constraints
+                    graph, room.id, openings, constraints,
+                    upper_window_penalty=UPPER_FLOOR_WINDOW_PENALTY,
                 )
                 if primary is None:
                     findings.append(

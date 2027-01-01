@@ -87,6 +87,9 @@ class NavGraph:
     blocked_openings: dict[str, list[str]] = field(default_factory=dict)
     """room id → opening ids unreachable from inside that room because objects
     block the doorway or shrink its approach below the egress clearance."""
+    upper_floor_ids: frozenset[str] = frozenset()
+    """Floors above ground level (`level > 0`). A window exit there needs a ladder or
+    a drop, so the engine never picks one as a room's MAIN route while a way down exists."""
 
     def neighbors(self, node_id: str) -> list[Edge]:
         return self.adjacency.get(node_id, [])
@@ -147,6 +150,7 @@ def build_graph(home: HomeModel, thresholds: EgressThresholds) -> NavGraph:
     room_grids: dict[str, "object"] = {}
     clearance_m = thresholds.door_min_width_m / 2
 
+    graph.upper_floor_ids = frozenset(f.id for f in annotated.floors if f.level > 0)
     for floor in annotated.floors:
         for room in floor.rooms:
             centroid = polygon_centroid(list(room.polygon))
