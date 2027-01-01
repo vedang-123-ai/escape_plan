@@ -102,7 +102,7 @@ class Obstruction:
         """Deterministic human phrasing. The AI may re-word this with a citation;
         the numbers must survive that re-wording, so they live here."""
         objects = " and ".join(
-            f"the {c}" for c in self.object_categories
+            f"the {c.replace('_', ' ')}" for c in self.object_categories
         ) or "an object"
         target = f"the {self.opening_kind}"
         if self.kind == "blocks_opening":

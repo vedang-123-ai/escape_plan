@@ -4,7 +4,7 @@ import math
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from app.models import HomeModel, FloorObject, Opening, OpeningKind, Room, Point, ObjectCategory
+from app.models import EXTERIOR_ID, HomeModel, FloorObject, Opening, OpeningKind, Room, Point, ObjectCategory
 from app.routing.graph import opening_midpoint
 
 @dataclass(frozen=True)
@@ -171,12 +171,30 @@ class _ToppleTarget:
     is_high: bool
 
 
+def opening_phrase(op: Opening, from_room_id: str, room_names: dict[str, str]) -> str:
+    """How the finding names an opening to a person: by where it leads, never by its id.
+
+    "the window", "the door to outside", "the doorway to the Landing". The id
+    ('d_landing_bed2') is what a HomeModel means; a family reading a task cannot use it
+    (App Store audit, 2027-01-01).
+    """
+    if op.kind == OpeningKind.window:
+        return "the window"
+    other = next((r for r in op.room_ids if r != from_room_id), None)
+    if other is None or other == EXTERIOR_ID:
+        return "the door to outside"
+    name = room_names.get(other)
+    return f"the doorway to the {name}" if name else "the doorway"
+
+
 def _topple_target(
     obj: FloorObject,
     room_objects: list[FloorObject],
     openings: list[Opening],
     polygons: dict[str, list[Point]],
     door_approach_radius_m: float,
+    room_id: str = "",
+    room_names: dict[str, str] | None = None,
 ) -> _ToppleTarget | None:
     """The nearest thing the object's topple band reaches, or None.
 
@@ -239,15 +257,14 @@ def _topple_target(
             reaches_sole_egress = True
         # BUG-04 (S10.1 QA): this said "the doorway" for every Opening, so an egress
         # WINDOW — the only topple target in a garage or a hallway — was narrated as
-        # a doorway. The label now comes from op.kind.
-        label = "window" if op.kind == OpeningKind.window else "doorway"
+        # a doorway. The name now comes from op.kind and where it leads (opening_phrase).
         # 0.0 bounds exact geometric distance to be non-negative
         c_dist = max(0.0, _dist_point_to_obb(goal, obj_corners) - radius)
         if c_dist < best_dist:
             best_dist = c_dist
             best = _ToppleTarget(
                 kind="egress",
-                name=f"the {label} '{op.id}'",
+                name=opening_phrase(op, room_id, room_names or {}),
                 dist_m=c_dist,
                 is_high=False,
             )
@@ -330,6 +347,8 @@ def analyze_object_hazards(home: HomeModel, thresholds: ObjectHazardThresholds) 
                         openings,
                         polygons,
                         thresholds.engineering_constants.door_approach_radius_m.value,
+                        room_id=room.id,
+                        room_names={r.id: r.name for r in floor.rooms},
                     )
                 else:
                     target = None
