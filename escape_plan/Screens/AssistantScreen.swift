@@ -41,6 +41,11 @@ struct AssistantScreen: View {
     /// A home whose thread file is still on disk but could not be read. Nothing is saved or
     /// cleared for it until a later load succeeds, so the unread file is never written over.
     @State private var blockedHomeID: String?
+    /// Shown before the first message if the person has not yet agreed to what goes to
+    /// Anthropic (Guideline 5.1.2(i), App Store audit 2027-01-01). The draft stays in the box.
+    @State private var showingAIConsent = false
+    /// What to do after Allow: send the draft, or re-send after a failure.
+    @State private var afterConsent: (() -> Void)?
 
     @FocusState private var composerFocused: Bool
 
@@ -108,6 +113,13 @@ struct AssistantScreen: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .task { loadThread() }
+        .sheet(isPresented: $showingAIConsent) {
+            AIConsentSheet(feature: .assistant) {
+                let next = afterConsent
+                afterConsent = nil
+                next?()
+            }
+        }
         // Switching homes anywhere in the app switches what the assistant is about.
         .onChange(of: readiness.activeHomeID) { loadThread(homeChanged: true) }
         .onChange(of: scenePhase) { _, phase in
@@ -408,6 +420,11 @@ struct AssistantScreen: View {
         guard !text.isEmpty, home != nil, !isSending else { return }
         // Too long for the server: the draft stays in the box to be shortened (S11.50).
         guard ChatHistory.tooLongNotice(for: text) == nil else { return }
+        guard AIConsent.isGranted() else {
+            afterConsent = { send() }
+            showingAIConsent = true
+            return
+        }
         draft = ""
         messages.append(AssistantMessage(role: .user, content: text))
         persist()
@@ -417,6 +434,11 @@ struct AssistantScreen: View {
     /// Re-sends the current history (which still ends with the user's message) after a failure.
     private func retry() {
         guard messages.last?.role == .user else { return }
+        guard AIConsent.isGranted() else {
+            afterConsent = { retry() }
+            showingAIConsent = true
+            return
+        }
         deliverPendingUserMessage()
     }
 

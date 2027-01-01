@@ -40,6 +40,9 @@ struct BuildFromPlanView: View {
     /// `statusCode == 502 / == 401` ladder, which disagreed with every other screen and — the
     /// real cost — offered the same affordances for "retry may work" and "an operator must act".
     @State private var buildFailure: BackendFailure?
+    /// Asked before the first import if the person has not yet agreed to what goes to
+    /// Anthropic (Guideline 5.1.2(i), App Store audit 2027-01-01).
+    @State private var showingAIConsent = false
 
     var body: some View {
         NavigationStack {
@@ -177,6 +180,9 @@ struct BuildFromPlanView: View {
             guard let item else { return }
             Task { await attachPhoto(item) }
         }
+        .sheet(isPresented: $showingAIConsent) {
+            AIConsentSheet(feature: .importPlan) { buildHome() }
+        }
         .fileImporter(isPresented: $showingPDFImporter,
                       allowedContentTypes: [.pdf]) { result in
             if case .success(let url) = result {
@@ -253,6 +259,10 @@ struct BuildFromPlanView: View {
     }
 
     private func buildHome() {
+        guard AIConsent.isGranted() else {
+            showingAIConsent = true
+            return
+        }
         errorMessage = nil
         buildFailure = nil
         isBuilding = true
