@@ -27,3 +27,13 @@
 
 ## Next steps
 - Owner: `docs/appstore/RELEASE.md` top to bottom. First real-device run will be the TestFlight build.
+
+## Part 2: Starter House and the review audit (same day)
+- "Anish's House" is now "Starter House" (fixture file, enum case, display name, assistant copy, README). Its
+  seed-once key stays `anishs-house`, so a phone that already has it never gets a second factory copy.
+- Whole-app audit for App Review: 26 findings logged under BLOCKERS "App Store review audit". The ones most likely
+  to fail review: icon alpha channel (B1), no permission prompt before sending to Anthropic (B2, Guideline 5.1.2(i)),
+  Render cold start 122.6 s vs a 90 s app timeout (B3). The most visible: raw ids in task titles, findings, sources and
+  the PDF (H2-H4), the assistant leaking its citation retry and contradicting the engine on exits (H5, H6).
+- Spent: one live `/explain` (preflight) and two live `/chat` calls.
+- Nothing from the audit was fixed; owner asked for a report first.
