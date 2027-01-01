@@ -119,11 +119,15 @@ let tinted = Palette(
     silhouetteEdge: nil, contactShadow: nil,
     route: rgba(1, 1, 1, 1.0), exit: rgba(1, 1, 1, 0.66))
 
-func makeContext() -> CGContext {
+/// Opaque (no alpha channel) whenever the palette paints its own background: App Store Connect
+/// rejects a large app icon that has an alpha channel at all (ITMS-90717), even a fully opaque
+/// one. Only the tinted variant keeps alpha, because iOS supplies its background.
+func makeContext(opaque: Bool) -> CGContext {
     CGContext(data: nil, width: Int(size.width), height: Int(size.height),
               bitsPerComponent: 8, bytesPerRow: 0,
               space: CGColorSpace(name: CGColorSpace.sRGB)!,
-              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+              bitmapInfo: (opaque ? CGImageAlphaInfo.noneSkipLast
+                                  : CGImageAlphaInfo.premultipliedLast).rawValue)!
 }
 
 func housePath() -> CGPath {
@@ -144,7 +148,7 @@ func routePath() -> CGPath {
 }
 
 func draw(_ palette: Palette, to path: String) {
-    let ctx = makeContext()
+    let ctx = makeContext(opaque: palette.backgroundTop != nil)
     let full = CGRect(origin: .zero, size: size)
     ctx.clear(full)
 
