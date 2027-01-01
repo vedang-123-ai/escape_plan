@@ -80,8 +80,12 @@ def test_summarize_profiles_locates_bedroom(bungalow_home_and_plan):
     assert "child" in text
 
 
-def test_summarize_profiles_empty():
-    assert summarize_profiles([], object()) == "No family profiles configured yet."
+def test_summarize_profiles_empty_says_withheld_not_absent():
+    """The app never sends household members, so "none configured" was false and the
+    model told users "you mentioned no family profiles" (App Store audit, 2027-01-01)."""
+    text = summarize_profiles([], object())
+    assert "not shared with you" in text
+    assert "No family profiles configured" not in text
 
 
 # --- system prompt -----------------------------------------------------------
@@ -602,3 +606,85 @@ def test_a_bad_id_inside_a_multi_id_tag_is_still_rejected():
 def test_a_capitalised_id_is_rejected_not_treated_as_missing():
     text = "Test every smoke alarm monthly [cite: NFPA-Escape-Planning]."
     assert find_invalid_chat_citations(text) == ["NFPA-Escape-Planning"]
+
+
+# --- App Store audit 2027-01-01: retry leak, ids, engine grounding -------------------
+
+LEAKED = (
+    "You're right, thank you for catching that. `special-considerations` isn't a valid "
+    "id from my list — the closest real one is `nfpa-evacuation-disabilities`. Here's "
+    "the corrected version:\n\n"
+    "Test every smoke alarm monthly [cite: nfpa-escape-planning]."
+)
+
+
+def test_a_retried_reply_never_opens_by_thanking_the_user_for_the_check(bungalow_home_and_plan):
+    """The exact live reply: the model answered the citation check as if the user sent it."""
+    home, plan = bungalow_home_and_plan
+    fake = FakeClient(["Test alarms monthly [cite: made-up-source].", LEAKED])
+    result = chat(_history("How often should I test alarms?"), home, plan, client=fake)  # type: ignore[arg-type]
+    assert result.reply == "Test every smoke alarm monthly [cite: nfpa-escape-planning]."
+
+
+def test_the_correction_says_it_is_not_from_the_user(bungalow_home_and_plan):
+    home, plan = bungalow_home_and_plan
+    seen: list[list[dict]] = []
+    fake = FakeClient(["X [cite: made-up-a].", "Test alarms monthly [cite: nfpa-escape-planning]."])
+    create = fake.messages.create
+
+    def spy(**kw):
+        seen.append(list(kw["messages"]))
+        return create(**kw)
+
+    fake.messages.create = spy
+    chat(_history("q"), home, plan, client=fake)  # type: ignore[arg-type]
+    correction = seen[1][-1]["content"]
+    assert correction.startswith(chat_service.CORRECTION_PREFIX)
+    assert "do not acknowledge" in correction
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Smoke alarms save lives.\n\nTest them monthly [cite: nfpa-escape-planning].",
+        "You're right to ask about windows [cite: nfpa-escape-planning].",
+    ],
+)
+def test_strip_meta_preamble_leaves_ordinary_replies_alone(reply: str):
+    assert chat_service.strip_meta_preamble(reply) == reply
+
+
+def test_home_summary_marks_a_window_too_small_to_escape_through(twostory: dict):
+    home = HomeModel.model_validate(twostory)
+    text = summarize_home(home, config.get_thresholds())
+    kids = next(line for line in text.splitlines() if "Kids' Bedroom" in line and "exit:" in line)
+    assert "NOT a way out" in kids
+
+
+def test_summaries_show_no_ids(twostory: dict):
+    home = HomeModel.model_validate(twostory)
+    plan = compute_route_plan(home, config.get_thresholds())
+    text = summarize_home(home, config.get_thresholds()) + summarize_route_plan(plan, home)
+    ids = {o.id for f in home.floors for o in f.openings} | {
+        r.id for f in home.floors for r in f.rooms
+    } | {s.id for s in home.stairs}
+    assert not [i for i in ids if i in text]
+
+
+def test_chat_endpoint_grounds_on_the_engine_plan_when_the_app_sends_none(monkeypatch, twostory: dict):
+    """The app sends only the home; the server now computes the fire plan for the model."""
+    captured: dict = {}
+
+    def fake_chat(messages, home, route_plan, profiles, deadline):
+        captured["plan"] = route_plan
+        return ChatResponse(reply="ok", citations=[])
+
+    monkeypatch.setattr("app.api_chat.chat", fake_chat)
+    client = TestClient(app)
+    resp = client.post(
+        "/chat",
+        json={"home": twostory, "messages": [{"role": "user", "content": "hi"}]},
+        headers={"Authorization": f"Bearer {TEST_TOKEN}"},
+    )
+    assert resp.status_code == 200, resp.text
+    assert captured["plan"] is not None and captured["plan"].peril == "fire"
