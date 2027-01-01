@@ -37,3 +37,15 @@
   the PDF (H2-H4), the assistant leaking its citation retry and contradicting the engine on exits (H5, H6).
 - Spent: one live `/explain` (preflight) and two live `/chat` calls.
 - Nothing from the audit was fixed; owner asked for a report first.
+
+## Part 3: fixing the audit (same day)
+- Fixed in code: icon alpha (B1), Anthropic permission sheet (B2), display name (H1), ids in tasks/findings/PDF
+  (H2, H3), source names (H4), chat retry leak (H5), chat grounded in the engine (H6), canned fallback removed (H8),
+  upstairs windows no longer main routes (H9), Sample badge (H10), shutoffs per home (M1), dresser category (M3),
+  one no-cover task (M4), named safe room (M5), plain errors (M7), spelling (L1), jargon (L2), compute timeout 150 s.
+- Left for the owner: Render plan (B3), live re-test of the review question (H7), the egress-severity scoring call
+  (M2, measured: Apartment 70 → 40, nine tests), icon colour (L3), and everything that needs a simulator or device
+  (U1-U5). Full list with how each fix was checked: BLOCKERS "App Store review audit".
+- Surprise: chat and import timeouts are paired with server deadlines by `test_ai_deadlines.py`; raising them broke
+  that pairing, so only the compute timeout went up.
+- Surprise: `docs/route-samples/` were already stale against the engine; left alone (U5).

@@ -44,7 +44,9 @@ Apple account, a credit card or an iPhone. Do it in this order; each step unbloc
 - [ ] `scripts/archive-appstore.sh`. It archives Release, refuses an archive that contains the token file, and
   uploads. Or in Xcode: Product → Archive → Distribute App → App Store Connect.
 - [ ] When the build has processed (about 15 minutes), install it on a real iPhone through **TestFlight** and walk
-  the review notes path: score, routes on the sample home, a fire simulation, Tasks, one assistant question. This
+  the review notes path: score, routes on the sample home, a fire simulation, Tasks, one assistant question (the
+  first one must show the Anthropic permission sheet; check Settings → AI features can withdraw it). Check the name
+  under the icon reads "Escape Plan". This
   is the first time the app will have run on a device (BLOCKERS), so budget time for fixes.
 - [ ] Take the screenshots listed at the end of `listing.md` from that build.
 
