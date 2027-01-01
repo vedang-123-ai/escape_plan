@@ -49,6 +49,11 @@ final class APIClient {
     /// see docs/decisions.md). The URL is public knowledge; the bearer token is not and is
     /// never in source — see `bundledBearerToken()`.
     static let deployedDefaultBaseURL = URL(string: "https://escape-plan-backend.onrender.com")!
+
+    /// How long a compute request (/routes, /score, /evacuate, /convert) waits. Render's free
+    /// plan sleeps when idle, and the first request after a sleep took 122.6 s on 2027-01-01,
+    /// so the old 90 s turned a cold start into a failure banner on first launch.
+    static let computeTimeout: TimeInterval = 150
     /// Local dev server, one tap away in Settings' developer section (DEBUG builds only).
     static let localDevBaseURL = URL(string: "http://localhost:8000")!
 

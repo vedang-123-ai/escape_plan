@@ -32,7 +32,7 @@ extension APIClient {
         // A scan upload is usually the first request after the phone has been busy scanning
         // for minutes, i.e. against a Render instance that has gone back to sleep. 90 s
         // matches /routes rather than URLSession's 60 s default.
-        request.timeoutInterval = 90
+        request.timeoutInterval = Self.computeTimeout
 
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {

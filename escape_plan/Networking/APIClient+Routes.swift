@@ -22,7 +22,7 @@ extension APIClient {
         )
         // Render's free tier spins the service down when idle; a cold start comfortably
         // exceeds URLSession's 60 s default.
-        request.timeoutInterval = 90
+        request.timeoutInterval = Self.computeTimeout
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw APIClientError.unexpectedResponse(statusCode: -1)

@@ -18,7 +18,7 @@ extension APIClient {
         // Render's free tier spins down when idle and a cold start comfortably exceeds
         // URLSession's 60 s default; 90 s matches /routes. The Home tab's first score of the
         // day is exactly the request that meets a sleeping server.
-        request.timeoutInterval = 90
+        request.timeoutInterval = Self.computeTimeout
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw APIClientError.unexpectedResponse(statusCode: -1)
