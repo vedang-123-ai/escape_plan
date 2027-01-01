@@ -28,6 +28,18 @@ final class APIClientConfigTests: XCTestCase {
         XCTAssertFalse(client.isTokenOverridden)
     }
 
+    /// A Release build has no bundled token; it must send no Authorization header rather than
+    /// an empty "Bearer " (decisions.md, 2027-01-01).
+    func testNoTokenSendsNoAuthorizationHeader() throws {
+        let request = try makeClient(bundled: nil).authenticatedRequest(path: "routes", method: "POST")
+        XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+    }
+
+    func testTokenIsSentAsBearer() throws {
+        let request = try makeClient().authenticatedRequest(path: "routes", method: "POST")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer bundled-v1")
+    }
+
     func testOverrideSurvivesRelaunchAndBeatsBundled() {
         makeClient().overrideBearerToken("mine")
         let relaunched = makeClient(bundled: "bundled-v2")
