@@ -52,7 +52,7 @@ changes.
 
 | | |
 |---|---|
-| **Capture your home in 3D** | Scan it room by room with Apple RoomPlan on a LiDAR iPhone, or build it by hand. Four ready-made homes are there to explore on first launch: three sample homes and Anish's House. |
+| **Capture your home in 3D** | Scan it room by room with Apple RoomPlan on a LiDAR iPhone, or build it by hand. Four ready-made homes are there to explore on first launch: three sample homes and a Starter House. |
 | **A full 3D editor** | Add and edit rooms, doors, windows, stairs, floors and objects, with undo and redo. Openings attach to their walls, so moving a wall moves them and the routes update. |
 | **Routes for every person** | A deterministic engine finds a main and, where one exists, a backup route out of every room. A child, an older relative, someone who cannot use stairs, even pets each get a route that fits. A room with no way out is flagged. |
 | **Fire simulation** | Start a fire in any room and watch everyone's route change around it, animated on a 3D dollhouse with play, pause, replay and speed controls. |

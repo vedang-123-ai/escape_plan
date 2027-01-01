@@ -53,8 +53,3 @@ Apple account, a credit card or an iPhone. Do it in this order; each step unbloc
 - [ ] App Store Connect → the 1.0 version → pick the build → **Add for Review** → Submit.
 - [ ] Review usually takes a day or two. If it is rejected, the message names a guideline; fix that and resubmit
   with a higher build number (the archive script's default is a timestamp, so it always goes up).
-
-## Decisions left to the owner
-
-- **`Anish's House`** ships as a starter home. It is a real, named person's floor plan (no address, no household
-  names). Before a public release, get Anish's OK or rename it to a generic sample.

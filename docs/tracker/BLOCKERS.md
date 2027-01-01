@@ -87,8 +87,6 @@ Mac), so the two new `APIClientConfigTests` are type-checked only. Owner steps: 
   GitHub URL in App Store Connect.
 - **No App Store screenshots exist** · owner · 6.9-inch set from a TestFlight or simulator build (list in
   `docs/appstore/listing.md`).
-- **`Anish's House` ships as a starter home** · owner + Anish · a real, named person's floor plan in a public app:
-  get consent or rename to a generic sample.
 - **Mac (Apple silicon) availability** · owner · turn it off in App Store Connect Pricing and Availability.
 
 ### Pre-submission fixes (2026-10-23, branch `presubmit-fixes`)
