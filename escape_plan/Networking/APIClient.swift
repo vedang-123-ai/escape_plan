@@ -183,10 +183,9 @@ final class APIClient {
     #endif
 
     /// The shared bearer token ships via `escape_plan/BackendConfig.local.json` — a gitignored
-    /// file a teammate drops in before archiving (`{"bearer_token": "..."}`); the synchronized
-    /// project group bundles it automatically. Absent file → empty token → Settings prompts.
-    /// This keeps the secret out of source and out of git while letting a demo build work
-    /// out of the box.
+    /// file copied into Debug builds only (`{"bearer_token": "..."}`). Release and App Store
+    /// builds carry no token, and the deployed backend runs with `REQUIRE_BEARER_TOKEN=false`
+    /// (decisions.md, 2027-01-01): a shipped app cannot keep a secret.
     static func bundledBearerToken() -> String? {
         guard let url = Bundle.main.url(forResource: "BackendConfig.local", withExtension: "json"),
               let data = try? Data(contentsOf: url),
@@ -206,13 +205,16 @@ final class APIClient {
     }
 
     /// Builds an authenticated request against a backend path (e.g. "routes", "convert").
-    /// Every endpoint besides /health requires the shared bearer token (backend fails closed
-    /// if unset) — see .claude/rules/vendors/anthropic.md and backend/README.md.
+    /// Sends the shared bearer token when this build has one. A build without one (Release)
+    /// sends no Authorization header at all; the backend's public mode accepts that and
+    /// rate-limits by IP instead.
     func authenticatedRequest(path: String, method: String = "GET") throws -> URLRequest {
         let url = baseURL.appendingPathComponent(path)
         var request = URLRequest(url: url)
         request.httpMethod = method
-        request.setValue("Bearer \(bearerToken)", forHTTPHeaderField: "Authorization")
+        if !bearerToken.isEmpty {
+            request.setValue("Bearer \(bearerToken)", forHTTPHeaderField: "Authorization")
+        }
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         return request
     }

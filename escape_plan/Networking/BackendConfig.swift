@@ -16,10 +16,10 @@
 //     - Offline readiness checklists and progress tracking
 //     - PDF export and first responder summary sheet generation
 //     - Evacuation walk simulations based on local geometry
-//  3. Clear Unconfigured Behavior: Authenticated remote endpoints (/score, /routes,
-//     /convert, /chat, /build, /evacuate) detect the absent token (`bearerToken == nil` or empty).
-//     The client reports an honest status ("Backend is not configured on this build")
-//     without misleading error loops or crashes.
+//  3. Backend Still Works: the App Store build talks to a backend running with
+//     `REQUIRE_BEARER_TOKEN=false` (decisions.md, 2027-01-01), which rate-limits by IP
+//     instead of checking a token. `APIClient` sends no Authorization header when the
+//     token is empty. Against a backend that still requires the token, the calls are 401.
 //  4. Debug Builds: On developer machines, `BackendConfig.local.json` is copied into
 //     the bundle during Debug builds only via the "Copy BackendConfig for Debug" phase,
 //     or can be provided via UI-test launch arguments / Settings overrides.
