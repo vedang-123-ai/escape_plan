@@ -54,7 +54,12 @@ def require_token(
     `compare_digest` rather than `==` so a wrong token cannot be recovered a byte
     at a time by timing the comparison.
     """
-    expected = get_settings().bearer_token
+    settings = get_settings()
+    if not settings.require_bearer_token:
+        # Public mode (REQUIRE_BEARER_TOKEN=false): the rate limits and the daily
+        # AI budget that follow this dependency are the whole guard.
+        return
+    expected = settings.bearer_token
     if credentials is None or not secrets.compare_digest(
         credentials.credentials, expected
     ):

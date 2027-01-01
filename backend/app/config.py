@@ -31,6 +31,12 @@ class Settings(BaseModel):
     # would otherwise print the bearer token, the API key and a MongoDB URI
     # complete with its password.
     bearer_token: str = Field(repr=False)
+    # False for the App Store build (2027-01-01): a shipped app cannot keep a
+    # secret, so the token would be public anyway. With it off, every compute and
+    # AI route still carries its per-IP rate limit, and the AI routes the daily
+    # budget; tests/test_public_mode.py fails any route that would be open AND
+    # unlimited. Default True so no deployment goes open by accident.
+    require_bearer_token: bool = True
     anthropic_api_key: str | None = Field(default=None, repr=False)
     anthropic_model: str
     mongodb_uri: str | None = Field(default=None, repr=False)
@@ -141,6 +147,7 @@ def get_settings() -> Settings:
         )
     return Settings(
         bearer_token=token,
+        require_bearer_token=_bool("REQUIRE_BEARER_TOKEN", "true"),
         anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY") or None,
         anthropic_model=_validated_anthropic_model(
             os.environ.get("ANTHROPIC_MODEL") or DEFAULT_MODEL
@@ -168,6 +175,20 @@ def get_settings() -> Settings:
         # Not _positive_number either: 0 is the valid "no proxy" setting.
         ai_trusted_proxy_hops=_non_negative_int("AI_TRUSTED_PROXY_HOPS", "1"),
     )
+
+
+def _bool(name: str, default: str) -> bool:
+    """Read a boolean env var, failing at startup on anything ambiguous.
+
+    A typo such as `REQUIRE_BEARER_TOKEN=flase` must not be read as either
+    value silently: one opens the API, the other breaks the App Store build.
+    """
+    raw = (os.environ.get(name) or default).strip().lower()
+    if raw in {"1", "true", "yes", "on"}:
+        return True
+    if raw in {"0", "false", "no", "off"}:
+        return False
+    raise RuntimeError(f"{name}={raw!r} is not a boolean (use true or false)")
 
 
 def _non_negative_int(name: str, default: str) -> int:
