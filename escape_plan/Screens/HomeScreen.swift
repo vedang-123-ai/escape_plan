@@ -129,7 +129,7 @@ struct HomeScreen: View {
                                 Text(home.name)
                             }
                             // A menu shows a second Text as the row's subtitle.
-                            if HomeLibrary.isStarterHome(home.id) { Text("Demo") }
+                            if HomeLibrary.isStarterHome(home.id) { Text("Sample") }
                         }
                     }
                 }
@@ -655,7 +655,7 @@ private struct ManageHomesSheet: View {
                             .font(.body)
                             .foregroundStyle(Theme.text)
                         if isDemo {
-                            Text("Demo")
+                            Text("Sample")
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(Theme.supporting)
                                 .padding(.horizontal, 6)
@@ -680,7 +680,7 @@ private struct ManageHomesSheet: View {
         .buttonStyle(.plain)
         .listRowBackground(Theme.card)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(home.name)\(isDemo ? ", demo home" : "")\(isActive ? ", current home" : "")")
+        .accessibilityLabel("\(home.name)\(isDemo ? ", sample home" : "")\(isActive ? ", current home" : "")")
         .accessibilityValue(Self.size(home).replacingOccurrences(of: " · ", with: ", "))
         .accessibilityHint("Opens this home. Swipe up or down with one finger for Duplicate and Delete.")
         .accessibilityAddTraits(.isButton)

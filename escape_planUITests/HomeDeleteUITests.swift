@@ -135,7 +135,7 @@ final class HomeDeleteUITests: XCTestCase {
         XCTAssertTrue(copy.waitForExistence(timeout: 10))
         XCTAssertNotEqual(copy.identifier, originalID, "Duplicate did not add a home.")
         XCTAssertTrue(copy.label.hasPrefix("\(originalName) copy"), "Unexpected copy name: \(copy.label)")
-        XCTAssertFalse(copy.label.contains("demo home"), "A copy is the user's own home, not a demo.")
+        XCTAssertFalse(copy.label.contains("sample home"), "A copy is the user's own home, not a sample.")
         let copyID = copy.identifier
 
         swipeAction("Delete", on: copy, in: app)
