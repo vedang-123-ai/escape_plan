@@ -11,7 +11,7 @@ iPhone, where it goes and what is kept. It matches the "What leaves this iPhone?
 - Your homes, checklist progress and assistant chats are saved **on your iPhone**.
 - To work out escape routes, your readiness score and the fire simulation, the app sends your home to our server.
   The server uses it to answer and **does not store it**.
-- The assistant and Import Plan send what you give them on to **Anthropic**, the AI provider.
+- The assistant and Import Plan send what you give them on to **Anthropic**, the AI provider, only after you allow it.
 - There is **no account, no analytics, no advertising and no tracking**. The app never asks for your location.
 
 ## What is sent to our server, and why
@@ -37,10 +37,13 @@ behalf.
 
 ## What is sent on to Anthropic
 
-The assistant and Import Plan use Anthropic's Claude AI service. Our server sends Anthropic:
+The assistant and Import Plan use Anthropic's Claude AI service. The app asks for your permission before the first
+time either one sends anything, and you can withdraw it in Settings → AI features. With your permission, our server
+sends Anthropic:
 
-- **Assistant:** your messages, its earlier replies, and a summary of the floor plan: the home's name, its floor and
-  room names and types, its exits and its stairs. **Not** the household members you added.
+- **Assistant:** your messages, its earlier replies, a summary of the floor plan (the home's name, its floor and
+  room names and types, its exits and its stairs) and the escape routes our server works out from it. **Not** the
+  household members you added.
 - **Import Plan:** the photo, or the first page of the PDF, that you pick, and any description you type. A photo is
   first re-saved as a smaller JPEG, without the location or date your camera stored in it.
 

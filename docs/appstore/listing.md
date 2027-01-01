@@ -90,7 +90,7 @@ the user's identity**, **not used for tracking**, purpose **App Functionality** 
 
 | App Store Connect type | Why |
 | --- | --- |
-| User Content → **Other User Content** | The home model and assistant messages go to our server and to Anthropic. |
+| User Content → **Other User Content** | The home model and assistant messages go to our server and, after the user allows it, to Anthropic. |
 | User Content → **Photos or Videos** | Import Plan sends the one photo the user picks to Anthropic. |
 | Sensitive Info | Household tags such as mobility-limited or hearing-impaired travel with the home. |
 
@@ -116,7 +116,7 @@ Suggested path (about two minutes):
 1. Home tab: the readiness score for the sample home, and its next tasks.
 2. House tab: the 3D model with fire escape routes drawn from every room. Switch the panel from "Escape routes" to "Fire simulation", then tap a room in the model (or "Choose a room…") to start a fire there and watch the routes change.
 3. Tasks tab: the checklist, filterable by fire, earthquake and severe weather.
-4. Assistant tab: ask "Is my bedroom window big enough to escape through?". Answers cite published safety guidance.
+4. Assistant tab: ask "Which bedroom windows can we escape through?". The first question shows a one-time permission sheet (the assistant sends the question and a floor-plan summary to Anthropic); tap Allow. Answers name their published sources.
 
 LiDAR scanning needs an iPhone with a LiDAR Scanner (iPhone 12 Pro or later Pro models). On other iPhones the scan button explains this, and homes can be built in the 3D editor instead.
 
