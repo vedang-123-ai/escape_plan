@@ -64,6 +64,33 @@ backend — still red, see §3._
 
 ---
 
+### App Store readiness (2027-01-01, branch `appstore-ready`)
+
+Gate measured 2027-01-01 on this branch: backend **1321 passed, 1 skipped, 31 deselected** (+28, `test_public_mode.py`);
+EditorCore **660 passed, 0 failed**; `scripts/typecheck-ios.sh` ok on all four targets; corpus valid (35 sources, 13
+files, 2 threshold files, 44 tips). **The iOS app suite (`xcodebuild test`) was not run** (no simulator runs on this
+Mac), so the two new `APIClientConfigTests` are type-checked only. Owner steps: `docs/appstore/RELEASE.md`.
+
+- **Public mode is not live until deployed** · owner · merge, confirm `REQUIRE_BEARER_TOKEN=false` in the Render
+  Environment tab (add it by hand if the service is not blueprint-managed), then `curl -X POST …/routes -d '{}'` must
+  answer 422, not 401. Verified locally only (TestClient: Two-Story `/routes` 200, `/score` 40, no token).
+- **Rotate `BACKEND_BEARER_TOKEN`** · owner · the current value was printed into a Claude session on 2027-01-01;
+  regenerate it on Render and update each `BackendConfig.local.json`.
+- **No Anthropic spend limit is known to be set** · owner · set one in the Anthropic Console; with the token off, the
+  daily call budget is the only server-side ceiling.
+- **Render free plan sleeps** (~1 min first request) · owner · upgrade at least for App Review, or expect a "doesn't
+  work" rejection.
+- **Paid Apple Developer membership unconfirmed** for team `94AD5J95YF` · owner · enrolling needs an adult.
+- **`scripts/archive-appstore.sh` has never run** (syntax-checked only) · owner · first run on a Mac signed in to the
+  paid team; it refuses an archive that bundles `BackendConfig.local.json`.
+- **Privacy policy has three blanks** (date, developer name, contact email) · owner · fill, merge, then use its
+  GitHub URL in App Store Connect.
+- **No App Store screenshots exist** · owner · 6.9-inch set from a TestFlight or simulator build (list in
+  `docs/appstore/listing.md`).
+- **`Anish's House` ships as a starter home** · owner + Anish · a real, named person's floor plan in a public app:
+  get consent or rename to a generic sample.
+- **Mac (Apple silicon) availability** · owner · turn it off in App Store Connect Pricing and Availability.
+
 ### Pre-submission fixes (2026-10-23, branch `presubmit-fixes`)
 
 Gate measured 2026-10-23 on this branch: backend **1293 passed, 1 skipped, 31 deselected**; EditorCore **660 passed,
