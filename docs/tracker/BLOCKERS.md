@@ -91,83 +91,67 @@ Mac), so the two new `APIClientConfigTests` are type-checked only. Owner steps: 
 
 ### App Store review audit (2027-01-01, branch `appstore-ready`)
 
-Whole-app check for App Store review. Method: all four runnable suites, the real engine on the four first-launch homes
-(`/routes`, `/score` via TestClient), the live Render server (`demo-preflight.py` and two live `/chat` calls), and a
-read of every user-facing string. **Not possible here:** the simulator, a device or a Release build, so nothing below
-was seen on screen; each line gives the code path it was read from. Ranked: **B** likely rejection or upload
-failure · **H** a reviewer will see it and it looks broken or wrong · **M** wrong or confusing · **L** polish · **U**
-unverified.
+Whole-app check for App Store review, then fixes the same day. Method: the four runnable suites, the real engine on
+the four first-launch homes, the live Render server (`demo-preflight.py`, two live `/chat` calls) and a read of every
+user-facing string. **No simulator, device or Release build was available**, so an iOS fix below is verified by
+type-check and the EditorCore tests only, never seen on screen. Gate after the fixes (2027-01-01): backend **1366
+passed, 1 skipped, 31 deselected**; EditorCore **668 passed, 0 failed**; `typecheck-ios.sh` ok on all four targets;
+corpus valid. The backend fixes are **not live** until merged and deployed.
 
-- **B1 App icon has an alpha channel** (`AppIcon.appiconset/AppIcon.png`, `sips`: hasAlpha yes) · owner · re-export
-  the 1024 px PNG without alpha, or the upload fails with ITMS-90717.
-- **B2 No permission prompt before data goes to Anthropic** · code · Guideline 5.1.2(i) (Nov 2025) wants explicit
-  permission before personal data goes to a third-party AI, and forum reports show rejections over exactly this.
-  The Assistant (`AssistantScreen.swift`) and Import Plan (`BuildFromPlanView.swift`) send with no in-context
-  disclosure; the only mention is Settings → Privacy. Needs a one-time consent sheet naming Anthropic and what is
-  sent, before the first chat and the first import.
-- **B3 Cold start is longer than the app waits** · owner · first live request after idle took **122.6 s**
-  (2027-01-01, `/health`); routes and score time out at **90 s** (`APIClient+Routes.swift:25`,
-  `APIClient+Score.swift:21`). A reviewer's first launch would likely get the failure banner. Upgrade Render.
-- **H1 The name under the icon will read "escape_plan"** · code · no `INFOPLIST_KEY_CFBundleDisplayName`;
-  `PRODUCT_NAME = escape_plan`. Set the display name to "Escape Plan".
-- **H2 Internal object ids in task titles and the score** · code · `backend/app/scoring/checklist.py:718-787`,
-  `app/routing/object_hazards.py:250`. The default home's **largest deduction** reads "Move sofa 'o_1_sofa_living'
-  away from heat source"; others: "Strap water heater 'o_water_heater'", "can reach the doorway 'd_kitchen_laundry'".
-  Use the object's category and its room ("the sofa in the Living Room").
-- **H3 Internal ids in route findings, and duplicated in the PDF and snapshot** · code ·
-  `app/routing/engine.py:341,436` ("every route depends on exit 'd_entry'", every room of Apartment 4B);
-  `escape_plan/Export/RouteNarration.swift:395-404` prefixes its own sentence, so the printed plan reads "The Bedroom 1
-  has no second way out. 'Bedroom 1' has no second way out: every route depends on exit 'd_entry'."
-- **H4 Sources are shown as raw ids** · code · Home tip "Source: nfpa-escape-planning" (`HomeScreen.swift:468`),
-  Tasks "Source: usfa-smoke-alarms" (`TaskComponents.swift:258`), assistant chips (`AssistantScreen.swift:706`) and
-  inline "[cite: …]" tags left in every reply. Map id → title from `backend/corpus/sources.json`.
-- **H5 Assistant leaks its own citation retry** · code · live `/chat` 2027-01-01 replied "You're right, thank you
-  for catching that. `special-considerations` isn't a valid id from my list…". The correction is sent as a `user`
-  turn (`backend/app/ai/chat/service.py:321-322`), so the model thanks the user for it.
-- **H6 Assistant contradicts the engine on exits** · code · live `/chat` on Two-Story called the Kids' Bedroom window
-  a second way out (0.40 m wide, under the 0.508 m minimum; the engine does not route through it), and said the
-  Upstairs Bathroom "only has a window" and the Living Room's way out "is a window" (both route via doors). Cause: the
-  app sends no `route_plan` (`APIClient+Chat.swift:22`) and `summarize_home` lists every window to outside as an
-  "exit" (`backend/app/ai/chat/summary.py:45`). It also said "you mentioned no family profiles", which the user never
-  said, and Two-Story has profiles. Safety-relevant.
-- **H7 The review-notes question gets a bad answer** · code + docs · "Is my bedroom window big enough…" answered
-  "I can't answer that from here" and named "w_master and w_kids". Rewrite the review-notes step in
-  `docs/appstore/listing.md` after H4 to H6 are fixed, and re-test it live.
-- **H8 Pre-written sample conversation** · code · `AssistantScreen.swift:505-617`, shown for Starter House when the
-  AI fails. It ignores the question asked, is full of developer text (`secured: false`, `x=7.20, y=3.82`,
-  `d_landing_bed2`, "edge 1", "OBB", "A* navigation corridor"), and says "our spatial solver detected" and "I ran
-  our room-polygon and A* clearance check", which is untrue (the engine is Dijkstra, and the AI never computes). It
-  bypasses server-side citation validation. Remove it for the App Store build and show the honest failure banner.
-- **H9 Second-floor windows as the MAIN escape route** · owner decision + code · Starter House: Primary Bedroom,
-  Bedroom 3, Primary Bathroom and Walk-in Closet (through the bathroom window) get an upstairs window as primary.
-  `WINDOW_EXIT_PENALTY` is a flat 12 m whatever the floor (`backend/app/routing/engine.py:38,88`), so 2.3 + 12 beats
-  a 14.8 m stairs route; Two-Story escapes this by 1 m. A larger penalty above ground level changes scores and tests.
-- **H10 "Demo" badge on the sample homes** · code · `HomeScreen.swift:132,658`. Guideline 2.2 says demos do not belong
-  on the App Store; "Sample" avoids the word.
-- **M1 Shutoff tasks are per floor** · code · `checklist.py:480-520` asks for a gas shutoff AND an electrical panel on
-  every floor, so every two-story home gets "Locate and tag your gas shutoff valve on Upstairs". Homes have one of
-  each. Also "on Upstairs" / "outside the sleeping area on Upstairs" read oddly (`checklist.py:266,273`).
-- **M2 A too-small child's escape window is not urgent** · code · Two-Story "Escape window in Kids' Bedroom is too
-  small to climb out of" is severity `info` (Tasks → To do), while the sofa is `high` (Urgent, `TasksScreen.swift:212`).
-- **M3 Starter House objects mislabelled** · fixture · `o_dresser_primary` is category `wardrobe`, `o_vanity` is
-  `storage`, so a task reads "Secure wardrobe 'o_dresser_primary'".
-- **M4 Checklist clutter** · code · Starter House gets ~45 tasks, including eight "No earthquake cover in Powder Room
-  / Walk-in Closet / Hall Bathroom…" items that suggest a sturdy table in a closet.
-- **M5 Tornado safe room is never shown** · code · "Know your tornado safe room — identified by the engine", but the
-  app draws fire routes only, so nothing tells the user which room it is.
-- **M6 Score 40 with sub-scores 60 / 70 / 75** (Two-Story) · code · the cap is explained only in the deduction's detail
-  text; at a glance the numbers disagree.
-- **M7 Raw Swift errors on screen** · code · `ProfilesScreen.swift:265,275` shows `"\(error)"` when a profile
-  load or save fails.
-- **L1 Mixed British and US spelling** · code · "Practise moving to your safe room" next to "Practice the plan";
-  neighbour, colour, centre, metres, judgement (checklist, tips, UI).
-- **L2 Jargon on consumer screens** · code · "the deterministic engine's audit" (`ScoreScreen.swift:119`), "The
-  routing engine returned no route" (`HouseScreen.swift:1445`); "Try Again" vs "Try again" on one screen.
-- **L3 Icon colour** · design · the icon draws the route orange, while in the app warm means hazard and cool means route.
-- **U1 iOS app suite last measured 2026-09-30** · owner · not run since; needs a simulator run read from `xcresulttool`.
-- **U2 Never run on a device or as a Release build** · owner · scan, camera feel, performance and the archive are all
-  unverified; TestFlight is the first chance.
+**Still open**
+- **B3 Cold start is longer than the app used to wait** · owner · first live request after idle took **122.6 s**.
+  The app now waits 150 s for routes and score (`APIClient.computeTimeout`), so the first score arrives instead of
+  failing, but a reviewer still stares at a spinner for two minutes. Upgrade Render off the free plan.
+- **H7 Re-test the review-notes question live** · owner, after deploy · the notes now ask "Which bedroom windows can
+  we escape through?"; ask it on the deployed server and read the answer before submitting.
+- **M2 A too-small child's escape window is not urgent** · owner decision · making it `high` caps the home's score
+  at 40: measured, Apartment 4B goes 70 → 40 and nine `test_scoring.py` tests fail, and
+  `docs/preparedness-score-weights.md` would change. Reverted; needs a scoring decision.
+- **M6 Score 40 with sub-scores 60 / 70 / 75** · code · the cap is explained in the Largest Deduction card
+  ("Score capped at 40: …"), but not next to the number itself.
+- **L3 Icon colour** · design · the icon draws the route orange; in the app warm means hazard, cool means route.
+- **U1 iOS app suite last measured 2026-09-30** · owner · needs a simulator run read from `xcresulttool`. The fixes
+  below change UI tests (`HomeDeleteUITests`, `S44ScreenshotUITests`) and `A11yHouseSceneTests`; none was run.
+- **U2 Never run on a device or as a Release build** · owner · TestFlight is the first chance; walk the review notes.
 - **U3 Landscape is enabled on iPhone** · owner · no screen has been checked in landscape; disable it or check it.
+- **U4 The AI permission sheet has never been seen** · owner · first Assistant message and first Import Plan on a fresh
+  install should show it; Allow sends, Not now keeps the draft; Settings → AI features withdraws.
+- **U5 `docs/route-samples/*.json` predate the current engine** · code · they were already stale before this session
+  (route differences beyond wording) and the iOS tests that read them cannot run here; regenerate with a simulator.
+
+**Fixed 2027-01-01, with how each was checked**
+- **B1 icon alpha channel** · `sips`: light and dark icons `hasAlpha: no`, pixel-identical to before (max channel
+  diff 0); tinted keeps alpha by design. `scripts/make_app_icon.swift` now writes them opaque.
+- **B2 permission before Anthropic** · `AIConsent` + `AIConsentSheet`, gated in `AssistantScreen.send/retry` and
+  `BuildFromPlanView.buildHome`, withdrawable in Settings · `AIConsentTests` (EditorCore); sheet unseen (U4).
+- **H1 display name** · `INFOPLIST_KEY_CFBundleDisplayName = "Escape Plan"` in both app configurations
+  (`-showBuildSettings`).
+- **H2, H3 ids in tasks, score labels and route findings** · tasks say "the sofa in the Living Room", findings "the
+  door to outside in the Hallway" · `tests/test_user_facing_text.py` walks every fixture and all perils (fails 13
+  times on the old code). The printed plan no longer repeats the finding (`RouteNarration.swift`).
+- **H4 source ids on screen** · `SourceCatalog` + bundled `Resources/sources.json` (kept identical by
+  `test_bundled_sources.py`); Home tip, Tasks and assistant chips show "NFPA: How to make a home fire escape plan";
+  inline `[cite: …]` tags hidden · `SourceCatalogTests`; unseen on screen.
+- **H5 assistant leaked its citation retry** · corrections marked as an automated check, plus `strip_meta_preamble`
+  · `test_a_retried_reply_never_opens_by_thanking_the_user_for_the_check` uses the live reply verbatim (fails without
+  the fix).
+- **H6 assistant contradicted the engine on exits** · `/chat` computes the fire plan server-side when the app sends
+  none; the home summary marks windows that fail egress as "NOT a way out"; no ids; household members described as
+  withheld, not absent · `test_chat.py` (+7). Not yet tried against the live model.
+- **H8 canned Starter House conversation** · removed; a failed answer shows the failure banner.
+- **H9 upstairs windows as main routes** · `UPPER_FLOOR_WINDOW_PENALTY` (primary search and fire simulation only);
+  Starter House upstairs rooms now go by the stairs with the window as backup; Two-Story unchanged · 
+  `test_upper_floor_windows.py` (fails without the penalty).
+- **H10 "Demo" badge** · now "Sample".
+- **M1 shutoffs per floor** · one gas and one electrical task per home; old per-floor ticks still count.
+- **M3 dresser labelled wardrobe** · Starter House `o_dresser_primary` is `storage`.
+- **M4 eight no-cover cards** · one task listing the rooms.
+- **M5 unnamed safe room** · "Your tornado safe room: the Powder Room", with the engine's reason.
+- **M7 raw Swift errors** · `ProfilesScreen` shows plain messages and logs the error.
+- **L1 British spelling** · Practice, neighbor, color, center.
+- **L2 jargon** · plainer score footnote and no-route message; "Try again".
+- Scores of the four first-launch homes are unchanged by all of this: Bungalow 73, Apartment 4B 70, Two-Story 40,
+  Starter House 40.
 
 ### Pre-submission fixes (2026-10-23, branch `presubmit-fixes`)
 
