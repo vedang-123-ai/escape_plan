@@ -263,14 +263,14 @@ def smoke_alarm_items(
         if floor.id in floors_with_bedrooms:
             add(
                 f"alarm.sleeping_area.{floor.id}",
-                f"Smoke alarm outside the sleeping area on {floor.name}",
+                f"Smoke alarm in the hallway outside the bedrooms ({floor.name})",
                 "An alarm goes outside each separate sleeping area — the hallway "
                 "serving the bedrooms.",
             )
     for floor in home.floors:
         add(
             f"alarm.level.{floor.id}",
-            f"Smoke alarm on {floor.name}",
+            f"A smoke alarm on this level ({floor.name})",
             "Every level of the home needs at least one smoke alarm.",
         )
     add(
@@ -478,57 +478,67 @@ def _peril_to_hazard(peril: str) -> HazardTag:
 
 
 def shutoff_items(home: HomeModel, state: ChecklistState) -> list[ChecklistItem]:
-    """Items for floors missing gas shutoff or electrical panel safety points."""
+    """One item per shutoff the HOME is missing: a gas shutoff, an electrical panel.
+
+    These were per floor until the App Store audit (2027-01-01), so every two-story
+    home was told to find a gas valve "on Upstairs" — a home has one of each, usually
+    on the ground floor or outside. Ids stay readable for old ticks: a tick on any of
+    the old per-floor items (`shutoffs.gas.<floor>`) still counts.
+    """
+    kinds = {sp.kind for floor in home.floors for sp in floor.safety_points}
+    old_floor_ids = [floor.id for floor in home.floors]
+
+    def done(item_id: str) -> bool:
+        return state.get(item_id, False) is True or any(
+            state.get(f"{item_id}.{fid}", False) is True for fid in old_floor_ids
+        )
+
     items: list[ChecklistItem] = []
-    for floor in home.floors:
-        sp_kinds = {sp.kind for sp in floor.safety_points}
-        if SafetyPointKind.gas_shutoff not in sp_kinds:
-            item_id = f"shutoffs.gas.{floor.id}"
-            items.append(
-                ChecklistItem(
-                    id=item_id,
-                    category="shutoffs",
-                    hazard="earthquake",
-                    title=f"Locate and tag your gas shutoff valve on {floor.name}",
-                    detail=(
-                        "Know where your gas shutoff is. Shut it off ONLY if you "
-                        "suspect a leak — broken pipes, the smell or sound of gas, "
-                        "or a meter spinning quickly. Never turn it back on "
-                        "yourself: only the gas company can, after checking for "
-                        "leaks."
-                    ),
-                    why=(
-                        "Shutting the gas off is a judgement call with a named trigger; "
-                        "turning it back on is never the resident's action. "
-                        "[cite: shakeout-guidance-after] [cite: usgs-earthquake-donts]"
-                    ),
-                    done=state.get(item_id, False) is True,
-                    source_citation="shakeout-guidance-after",
-                    scoring=False,
-                )
+    if SafetyPointKind.gas_shutoff not in kinds:
+        items.append(
+            ChecklistItem(
+                id="shutoffs.gas",
+                category="shutoffs",
+                hazard="earthquake",
+                title="Find your gas shutoff valve and mark it on the plan",
+                detail=(
+                    "Know where your gas shutoff is. Shut it off ONLY if you "
+                    "suspect a leak — broken pipes, the smell or sound of gas, "
+                    "or a meter spinning quickly. Never turn it back on "
+                    "yourself: only the gas company can, after checking for "
+                    "leaks."
+                ),
+                why=(
+                    "Shutting the gas off is a judgment call with a named trigger; "
+                    "turning it back on is never the resident's action. "
+                    "[cite: shakeout-guidance-after] [cite: usgs-earthquake-donts]"
+                ),
+                done=done("shutoffs.gas"),
+                source_citation="shakeout-guidance-after",
+                scoring=False,
             )
-        if SafetyPointKind.electrical_panel not in sp_kinds:
-            item_id = f"shutoffs.electrical.{floor.id}"
-            items.append(
-                ChecklistItem(
-                    id=item_id,
-                    category="shutoffs",
-                    hazard="general",
-                    title=f"Locate and tag your electrical panel on {floor.name}",
-                    detail=(
-                        "Know where your electrical panel is. After shaking, shut "
-                        "power off at the main breaker if there is any damage to "
-                        "house wiring, and leave it off until the damage is repaired."
-                    ),
-                    why=(
-                        "Damaged house wiring is the named trigger for killing power at "
-                        "the main breaker. [cite: shakeout-guidance-after]"
-                    ),
-                    done=state.get(item_id, False) is True,
-                    source_citation="shakeout-guidance-after",
-                    scoring=False,
-                )
+        )
+    if SafetyPointKind.electrical_panel not in kinds:
+        items.append(
+            ChecklistItem(
+                id="shutoffs.electrical",
+                category="shutoffs",
+                hazard="general",
+                title="Find your electrical panel and mark it on the plan",
+                detail=(
+                    "Know where your electrical panel is. After shaking, shut "
+                    "power off at the main breaker if there is any damage to "
+                    "house wiring, and leave it off until the damage is repaired."
+                ),
+                why=(
+                    "Damaged house wiring is the named trigger for killing power at "
+                    "the main breaker. [cite: shakeout-guidance-after]"
+                ),
+                done=done("shutoffs.electrical"),
+                source_citation="shakeout-guidance-after",
+                scoring=False,
             )
+        )
     return items
 
 
@@ -602,12 +612,32 @@ def safe_room_items(
             )
             know_citation = "noaa-tornado-ww"
         else:
-            know_title = "Know your tornado safe room"
-            know_detail = (
-                "Your home's safe room has been identified by the engine. "
-                "Make sure every household member knows where to go when a "
-                "tornado warning is issued."
-            )
+            # Name the room. The app draws fire routes only, so "identified by the
+            # engine" told the user a fact they had no way to see (App Store audit,
+            # 2027-01-01). Every room's tornado route ends in its shelter room.
+            names = {r.room_id: r.room_name for r in tornado_plan.rooms}
+            ends: dict[str, int] = {}
+            for r in tornado_plan.rooms:
+                if r.primary is not None and r.primary.waypoints:
+                    end = r.primary.waypoints[-1].node_id
+                    ends[end] = ends.get(end, 0) + 1
+            shelters = [names[k] for k, _ in sorted(ends.items(), key=lambda kv: -kv[1]) if k in names]
+            if shelters:
+                place = " or the ".join(shelters[:2])
+                know_title = f"Your tornado safe room: the {place}"
+                know_detail = (
+                    f"In this home, the {place} is on the lowest floor with the "
+                    "fewest outside walls, windows and doors. Make sure every "
+                    "household member knows to go there when a tornado warning is "
+                    "issued."
+                )
+            else:
+                know_title = "Know your tornado safe room"
+                know_detail = (
+                    "Pick the room with the most walls between you and the outside, "
+                    "and make sure every household member knows to go there when a "
+                    "tornado warning is issued."
+                )
             know_why = (
                 "Put as many walls between yourself and the outside as possible "
                 "[cite: noaa-tornado-shelter] — a safe room or storm shelter first, "
@@ -668,7 +698,7 @@ def safe_room_items(
                 id=item_id,
                 category="safe_room",
                 hazard="severe_weather",
-                title=f"Practise moving to your {destination} with the whole household",
+                title=f"Practice moving to your {destination} with the whole household",
                 detail=(
                     "Walk everyone through it, including anyone who needs help "
                     "getting there — the sources name a personal support team of "
@@ -708,7 +738,11 @@ _CATEGORY_NOUNS = {
 def object_phrase(category: str, room_name: str | None) -> str:
     """"the sofa in the Living Room", or "the sofa" when no room contains it."""
     noun = _CATEGORY_NOUNS.get(category, category.replace("_", " "))
-    return f"the {noun} in the {room_name}" if room_name else f"the {noun}"
+    if not room_name:
+        return f"the {noun}"
+    # "in Bedroom 2", not "in the Bedroom 2": a numbered name is already specific.
+    article = "" if any(ch.isdigit() for ch in room_name.split()[-1]) else "the "
+    return f"the {noun} in {article}{room_name}"
 
 
 def _room_name_for(floor, obj) -> str | None:
@@ -1190,6 +1224,7 @@ def engine_finding_items(
     """
     items: list[ChecklistItem] = []
     seen: set[str] = set()
+    no_cover_rooms: dict[str, str] = {}
 
     for plan in plans:
         hazard = _peril_to_hazard(plan.peril)
@@ -1199,26 +1234,12 @@ def engine_finding_items(
                     # Handled by safe_room_items; skip duplication.
                     continue
                 if finding.kind == "no_cover_in_room":
-                    item_id = f"engine.no_cover.{room.room_id}"
-                    if item_id in seen:
-                        continue
-                    seen.add(item_id)
-                    items.append(
-                        ChecklistItem(
-                            id=item_id,
-                            category="mitigation",
-                            hazard="earthquake",
-                            title=f"No earthquake cover in {room.room_name}",
-                            detail=(
-                                "Practice Drop, Cover, Hold On with arms protecting "
-                                "your head and neck. Consider adding a sturdy table."
-                            ),
-                            why="Getting under a sturdy table is the safest position during shaking. [cite: shakeout-guidance]",
-                            done=state.get(item_id, False) is True,
-                            source_citation="shakeout-guidance",
-                            scoring=False,
-                        )
-                    )
+                    # Collected and emitted as ONE item below: one card per room gave
+                    # Starter House eight identical cards, one suggesting a sturdy
+                    # table in a walk-in closet (App Store audit, 2027-01-01).
+                    if room.room_id not in no_cover_rooms:
+                        no_cover_rooms[room.room_id] = room.room_name
+                    continue
                 if finding.kind == "no_viable_route":
                     item_id = f"engine.no_viable_route.{room.room_id}"
                     if item_id in seen:
@@ -1238,6 +1259,32 @@ def engine_finding_items(
                             severity="high",
                         )
                     )
+    if no_cover_rooms:
+        names = list(no_cover_rooms.values())
+        listed = ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
+        old_ids = [f"engine.no_cover.{rid}" for rid in no_cover_rooms]
+        items.append(
+            ChecklistItem(
+                id="engine.no_cover",
+                category="mitigation",
+                hazard="earthquake",
+                title=(
+                    f"Plan where to take cover in {len(names)} rooms with no sturdy table"
+                    if len(names) > 1
+                    else f"Plan where to take cover in the {names[0]}"
+                ),
+                detail=(
+                    f"No sturdy table or desk to get under in: {listed}. If shaking "
+                    "starts there, drop to the ground and cover your head and neck "
+                    "with your arms."
+                ),
+                why="Getting under a sturdy table is the safest position during shaking. [cite: shakeout-guidance]",
+                done=state.get("engine.no_cover", False) is True
+                or all(state.get(i, False) is True for i in old_ids),
+                source_citation="shakeout-guidance",
+                scoring=False,
+            )
+        )
     return items
 
 
@@ -1328,4 +1375,23 @@ def build_checklist(
     ]
 
     items = _apply_equipment_presatisfaction(items, home)
-    return items
+    return _number_duplicate_titles(items)
+
+
+def _number_duplicate_titles(items: list[ChecklistItem]) -> list[ChecklistItem]:
+    """Two washers in one laundry both titled "Secure the appliance in the Laundry to
+    wall studs" read as a bug. The schema has no per-object name, so count them instead:
+    "(1 of 2)", "(2 of 2)". Ids are untouched."""
+    totals: dict[str, int] = {}
+    for item in items:
+        totals[item.title] = totals.get(item.title, 0) + 1
+    seen: dict[str, int] = {}
+    out: list[ChecklistItem] = []
+    for item in items:
+        if totals[item.title] > 1:
+            seen[item.title] = seen.get(item.title, 0) + 1
+            item = item.model_copy(
+                update={"title": f"{item.title} ({seen[item.title]} of {totals[item.title]})"}
+            )
+        out.append(item)
+    return out
