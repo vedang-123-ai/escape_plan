@@ -21,7 +21,8 @@ and too old), then run tests with `.venv/bin/python -m pytest tests/ -m "not liv
   iterations), `chat/`, `builder.py` (draft `HomeModel` from text or photo, every element tagged `ai_plan`).
 - `app/builder/` — the `/build` intake helpers. `app/api_chat.py` — `/chat`.
 - `app/main.py` + `app/config.py` — the FastAPI app. Compute and AI routes are bearer-token gated (fails closed without
-  `BACKEND_BEARER_TOKEN`); `/auth/me` and `/homes*` take the per-user JWT instead; open are only `/health`, `/health/db`,
+  `BACKEND_BEARER_TOKEN`) unless `REQUIRE_BEARER_TOKEN=false`, which the deployed service sets for the App Store build
+  (no token ships in it); `tests/test_public_mode.py` fails any token route that is not also rate limited; `/auth/me` and `/homes*` take the per-user JWT instead; open are only `/health`, `/health/db`,
   `/auth/register` and `/auth/login`. `tests/test_route_guards.py` walks `app.routes` and fails any route outside that
   allow-list that answers without credentials. `app/rate_limit.py` is the AI cost guard on the four AI routes
   (per-IP token bucket + global in-flight cap, 429 + `Retry-After`; `AI_RATE_PER_MIN`, `AI_RATE_BURST`,

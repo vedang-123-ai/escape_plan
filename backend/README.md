@@ -30,6 +30,11 @@ see § AI tests below.
 
 Interactive docs at `http://localhost:8000/docs`.
 
+"bearer" means the shared `BACKEND_BEARER_TOKEN`, required unless `REQUIRE_BEARER_TOKEN=false`. The deployed
+service runs with it off for the App Store build, which carries no token (decisions.md, 2027-01-01); every
+compute route then keeps its per-IP rate limit and every AI route its rate limit, concurrency cap and daily
+budget. `/auth/me` and `/homes*` take the per-user JWT either way. `tests/test_public_mode.py` holds this.
+
 ### curl examples
 
 ```bash
