@@ -1442,7 +1442,7 @@ struct HouseScreen: View {
 
         if steps.isEmpty {
             Section {
-                Text("The routing engine returned no route for the \(room.room_name).")
+                Text("No escape route was found from the \(room.room_name).")
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else {
@@ -2831,7 +2831,7 @@ enum HouseSceneAccessibility {
                             meetingPoint: String? = nil) -> String {
         let lines = steps(for: room, in: home, drawn: drawn, meetingPoint: meetingPoint)
         guard !lines.isEmpty else {
-            return "The routing engine returned no route for the \(room.room_name)."
+            return "No escape route was found from the \(room.room_name)."
         }
         return (["Route from the \(room.room_name), \(CountPhrase.of(lines.count, "step"))."]
                 + lines.map(\.spoken)).joined(separator: " ")

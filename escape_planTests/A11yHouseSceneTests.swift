@@ -277,7 +277,7 @@ struct HouseSceneStepsTests {
         let plan = try JSONDecoder().decode(RoomRoutePlan.self, from: Data(json.utf8))
         #expect(HouseSceneAccessibility.steps(for: plan, in: home, drawn: nil).isEmpty)
         #expect(HouseSceneAccessibility.spokenSteps(for: plan, in: home, drawn: nil)
-                == "The routing engine returned no route for the Box Room.")
+                == "No escape route was found from the Box Room.")
     }
 
     @Test("The whole route reads as one utterance for the custom action")

@@ -344,9 +344,9 @@ final class S44BackendDownUITests: XCTestCase {
             let score = app.buttons["Score"].firstMatch
             if score.waitForExistence(timeout: 3) {
                 score.tap()
-                let tryAgain = app.buttons["Try Again"].firstMatch
+                let tryAgain = app.buttons["Try again"].firstMatch
                 XCTAssertTrue(tryAgain.waitForExistence(timeout: 30),
-                              "score failure must land in the Try Again empty state")
+                              "score failure must land in the Try again empty state")
                 shoot("offline-03-score")
                 let back = app.navigationBars.buttons.firstMatch
                 if back.exists { back.tap() }

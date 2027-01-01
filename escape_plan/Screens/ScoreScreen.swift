@@ -61,7 +61,7 @@ struct ScoreScreen: View {
                 // No Retry on a 502: the server needs an operator, and a button that provably
                 // cannot work is worse than no button.
                 if failure.isRetryable {
-                    Button("Try Again") { refresh() }
+                    Button("Try again") { refresh() }
                         .buttonStyle(.borderedProminent)
                         .accessibilityLabel("Try again")
                         .accessibilityHint("Asks the server for your preparedness score again.")
@@ -116,7 +116,7 @@ struct ScoreScreen: View {
                     .dsCard(padding: nil)
                     .padding(.horizontal, DS.pagePadding)
 
-                    Text("Points come from the deterministic engine's audit of your home — alarms, routes, findings and practice. The assistant doesn't influence the score.")
+                    Text("Points come from a fixed set of checks on your home's layout: smoke alarms, escape routes, hazards and your plan. The same home always gets the same score, and the assistant has no say in it.")
                         .font(.footnote)
                         .foregroundStyle(DS.supporting)
                         .padding(.horizontal, DS.pagePadding)
